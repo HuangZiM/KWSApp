@@ -77,6 +77,16 @@ public class TrainModelActivity extends AppCompatActivity {
         btnStartTrain = findViewById(R.id.start_train_model);
         showFlieSelectView = findViewById(R.id.show_filelist);
         keywordView = findViewById(R.id.show_keyword);
+
+        btnCollectSimple.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(TrainModelActivity.this, AudioCollectActivity.class);
+                // 启动目标活动
+                startActivity(intent);
+            }
+        });
+
         showFlieSelectView.setMovementMethod(ScrollingMovementMethod.getInstance());
         showTrainResultView = findViewById(R.id.show_train_result);
         showTrainResultView.setMovementMethod(ScrollingMovementMethod.getInstance()); // 可滚动
@@ -103,12 +113,6 @@ public class TrainModelActivity extends AppCompatActivity {
 
         showResultView = findViewById(R.id.show_train_progress);
 
-        btnCollectSimple.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                CustomCommonUtils.showCustomToast(context,"这里暂时没有东西，下面功能能用！");
-            }
-        });
 //        Log.e("check","s1++++++++++++++++++:\n"+listenText);
         btnSelectFile.setOnClickListener(new View.OnClickListener() {
             @Override
