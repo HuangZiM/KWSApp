@@ -1,0 +1,79 @@
+buildscript {
+    repositories {
+        maven { url "https://chaquo.com/maven" }
+    }
+    dependencies {
+        classpath "com.chaquo.python:gradle:14.0.2"
+    }
+}
+plugins {
+    id 'com.android.application'
+    id 'com.chaquo.python'
+}
+
+android {
+    namespace 'com.example.kwsapp'
+    compileSdk 33
+
+    defaultConfig {
+        applicationId "com.example.kwsapp"
+        minSdk 23
+        targetSdk 33
+        versionCode 1
+        versionName "1.0"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        ndk {
+            abiFilters "arm64-v8a" //"armeabi-v7a"
+            cFlags = "-flto"
+        }
+
+        python {
+            // 指定python路径 注意更换为自己的Python路径！！
+            buildPython "D:\\PythonSoft\\Python\\python.exe"
+            //安装第三方库
+            pip{
+                install "scipy"
+                install "numpy"
+            }
+
+        }
+
+    }
+    android.applicationVariants.all {
+        variant ->
+            variant.outputs.all { output ->
+                output.outputFileName = "KWSApp.apk"
+            }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    buildFeatures {
+        mlModelBinding true
+    }
+}
+
+
+
+dependencies {
+    implementation "org.tensorflow:tensorflow-lite-select-tf-ops:2.13.0"
+    implementation "org.tensorflow:tensorflow-lite-support:0.4.4"
+    implementation "org.tensorflow:tensorflow-lite-metadata:0.4.4"
+    implementation "org.tensorflow:tensorflow-lite-task-audio:0.4.4"
+    implementation "org.tensorflow:tensorflow-lite-gpu:2.13.0"
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.8.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+}

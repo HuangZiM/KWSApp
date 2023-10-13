@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <drawable name="alert_dark_frame">@android:drawable/alert_dark_frame</drawable>
+    <drawable name="alert_light_frame">@android:drawable/alert_light_frame</drawable>
+</resources>
