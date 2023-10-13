@@ -5,7 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Environment;
-import android.util.Log;
 import android.view.View;
 import android.widget.AbsListView;
 import android.widget.AdapterView;
@@ -14,10 +13,10 @@ import android.widget.ListView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.kwsapp.Adapter.MultipleLvAdapter;
+import com.example.kwsapp.adapter.MultipleLvAdapter;
 
+import java.io.File;
 import java.util.ArrayList;
-import java.util.List;
 
 public class MultiChoiceListActivity extends AppCompatActivity {
 
@@ -33,15 +32,15 @@ public class MultiChoiceListActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.listview_flie);
         context=this;
+        File wavFile = new File(getExternalFilesDir("audioFile"),"wavFile");
 //        getData();
-
-        audioFileList = context.getExternalFilesDir(Environment.DIRECTORY_MUSIC).list();
+        audioFileList = wavFile.list();
 
         mlistview = findViewById(R.id.lv);
         btnCommit = findViewById(R.id.commit);
         btnCancel = findViewById(R.id.cancel);
 
-        madapter = new MultipleLvAdapter(audioFileList,context,mlistview);
+        madapter = new MultipleLvAdapter(context, audioFileList, mlistview);
         mlistview.setChoiceMode(AbsListView.CHOICE_MODE_MULTIPLE);
         mlistview.setAdapter(madapter);
         mlistview.setOnItemClickListener(new AdapterView.OnItemClickListener() {
@@ -76,11 +75,5 @@ public class MultiChoiceListActivity extends AppCompatActivity {
             }
         });
 
-    }
-
-    void getData(){
-        for (int i = 1; i <= 15; i++) {
-            audioFileList[i] = i+".pcm";
-        }
     }
 }

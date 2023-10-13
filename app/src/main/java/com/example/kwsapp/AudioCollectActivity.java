@@ -1,84 +1,136 @@
 package com.example.kwsapp;
 
-import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
-import android.content.Intent;
+import android.content.DialogInterface;
+import android.graphics.Color;
 import android.os.Bundle;
-import android.os.Environment;
 import android.view.View;
-import android.widget.AbsListView;
 import android.widget.AdapterView;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ListView;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.kwsapp.Adapter.MultipleLvAdapter;
+import com.example.kwsapp.adapter.AudioLvAdapter;
+import com.example.kwsapp.utils.audioUtils.CustomAudioRecord;
 
+import java.io.File;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 
 public class AudioCollectActivity extends AppCompatActivity {
 
-    private ListView mlistview;
-    private MultipleLvAdapter madapter;
-    private String[] audioFileList;
+    private ListView fileListview;
     private Context context;
-    private Button btnCommit;
-    private Button btnCancel;
-
+    private Button btnStartRecord;
+    private EditText keywordEdit;
+    private EditText nameEdit;
+    private EditText genderEdit;
+    private EditText ageEdit;
+    private TextView showException;
+    private CustomAudioRecord customAudioRecord;
+    private AudioLvAdapter mAdapter;
+    private File wavDir;
+    private String keyword;
+    private String name;
+    private String gender;
+    private String age;
+    private ArrayList<String> audioFileList;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.listview_flie);
-        context=this;
+        setContentView(R.layout.audio_record);
+        context = this;
+        wavDir = new File(getExternalFilesDir("audioFile"), "wavFile");
+        btnStartRecord = findViewById(R.id.record_audio);
+        nameEdit = findViewById(R.id.name);
+        genderEdit = findViewById(R.id.gender);
+        ageEdit = findViewById(R.id.age);
+        keywordEdit = findViewById(R.id.keyword);
+        showException = findViewById(R.id.show_exception);
+        fileListview = findViewById(R.id.audio_lv);
+
 //        getData();
 
-        audioFileList = context.getExternalFilesDir(Environment.DIRECTORY_MUSIC).list();
+        audioFileList = new ArrayList<>();
+        String[] list = wavDir.list();
+        for (String file : list) {
+            audioFileList.add(file);
+        }
+        mAdapter = new AudioLvAdapter(context, audioFileList);
+        fileListview.setAdapter(mAdapter);
 
-        mlistview = findViewById(R.id.lv);
-        btnCommit = findViewById(R.id.commit);
-        btnCancel = findViewById(R.id.cancel);
-
-        madapter = new MultipleLvAdapter(audioFileList,context,mlistview);
-        mlistview.setChoiceMode(AbsListView.CHOICE_MODE_MULTIPLE);
-        mlistview.setAdapter(madapter);
-        mlistview.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            @Override
-            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-//                CustomCommonUtils.showToast(context,"item " + position);
-                madapter.notifyDataSetChanged();
-            }
-        });
-
-        btnCommit.setOnClickListener(new View.OnClickListener() {
+        btnStartRecord.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                ArrayList<String> dataList = new ArrayList<>();
-                long[] checkedItemIds = mlistview.getCheckedItemIds();
-                for (long checkedItemId : checkedItemIds) {
-                    String s = audioFileList[(int) checkedItemId];
-                    dataList.add(s);
+                keyword = String.valueOf(keywordEdit.getText());
+                name = String.valueOf(nameEdit.getText());
+                age = String.valueOf(ageEdit.getText());
+                gender = String.valueOf(genderEdit.getText());
+                if (checkEdit()) {
+                    customAudioRecord = new CustomAudioRecord(context);
+
+                    SimpleDateFormat format = new SimpleDateFormat("yyMMddHHmmss");
+                    String time = format.format(new Date());
+                    String fileName = keyword +"_"+time+"_" + name + "_" + age + "_" + gender;
+                    String outWavFile = new File(wavDir,fileName+".wav").getAbsolutePath();
+
+                    if (customAudioRecord.isRecording()){
+                        customAudioRecord.stop();
+                        customAudioRecord=null;
+                        btnStartRecord.setText("录制音频");
+                        btnStartRecord.setBackgroundColor(Color.rgb(103,80,164));
+                    }else {
+                        float durationSeconds = 2.5f;
+                        customAudioRecord.startRecording();
+                        customAudioRecord.setRecording(true);
+                        btnStartRecord.setText("停止录制");
+                        btnStartRecord.setBackgroundColor(Color.rgb(255,10,10));
+                        new Thread(new Runnable() {
+                            @Override
+                            public void run() {
+                                try {
+                                    customAudioRecord.audioRecord(durationSeconds, outWavFile);
+                                } catch (IOException e) {
+                                    throw new RuntimeException(e);
+                                }
+                                runOnUiThread(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        btnStartRecord.setText("录制音频");
+                                        btnStartRecord.setBackgroundColor(Color.rgb(103,80,164));
+                                        audioFileList.add(fileName+".wav");
+                                        mAdapter.notifyDataSetChanged();
+                                    }
+                                });
+                            }
+                        }).start();
+                    }
                 }
-                Intent resultIntent = new Intent();
-                Bundle bundle = new Bundle();
-                bundle.putStringArrayList("data",dataList);
-                resultIntent.putExtras(bundle);
-                setResult(Activity.RESULT_OK,resultIntent);
-                finish();
             }
         });
-        btnCancel.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                finish();
-            }
-        });
-
     }
 
-    void getData(){
-        for (int i = 1; i <= 15; i++) {
-            audioFileList[i] = i+".pcm";
+    public Boolean checkEdit(){
+        if (keyword.equals("")||keyword==null){
+            showException.setText("请输入唤醒词!");
+            return false;
+        }if (name.equals("")||name==null){
+            showException.setText("请输入录音人!");
+            return false;
+        }if (keyword.equals("")||keyword==null){
+            showException.setText("请输入年龄!");
+            return false;
+        }if (keyword.equals("")||keyword==null){
+            showException.setText("请输入性别!");
+            return false;
         }
+        showException.setText("");
+        return true;
     }
 }

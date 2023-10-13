@@ -9,7 +9,7 @@ public class CustomLabelCode {
     private static Map<String, Float> labelToIndex;
     private static int classNum;
     public CustomLabelCode(String[] indexToLabel){
-        this.init(indexToLabel);
+        init(indexToLabel);
     }
 
     public CustomLabelCode() {
@@ -19,10 +19,10 @@ public class CustomLabelCode {
     public static CustomLabelCode fit(String[] indexToLabel){
         return new CustomLabelCode(indexToLabel);
     }
-    public void init(String[] indexToLabel){
-        this.indexToLabel = indexToLabel;
-        this.classNum = indexToLabel.length;
-        this.labelToIndex = _labelToIndex();
+    public void init(String[] mIndexToLabel){
+        indexToLabel = mIndexToLabel;
+        classNum = indexToLabel.length;
+        labelToIndex = _labelToIndex();
     }
 
 

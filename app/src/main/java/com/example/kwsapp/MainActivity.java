@@ -97,7 +97,6 @@ public class MainActivity extends AppCompatActivity {
             ActivityCompat.requestPermissions(this, new String[] { Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE }, 1);
         }
 
-
         // 初始化录音缓冲区
         audioBuffer = new short[AUDIO_BUFFER_SIZE];
         // 初始化模型
@@ -120,8 +119,6 @@ public class MainActivity extends AppCompatActivity {
             public void onClick(View v) {
                 // 创建 Intent 对象，指定目标活动
                 Intent intent = new Intent(MainActivity.this, TrainModelActivity.class);
-                // 可选：传递数据到目标活动
-//                intent.putExtra("key", value);
                 // 启动目标活动
                 startActivity(intent);
             }
@@ -130,6 +127,7 @@ public class MainActivity extends AppCompatActivity {
         // 初始化PCM文件，用于后面保存
         pcmFile = new File(getExternalFilesDir(Environment.DIRECTORY_MUSIC), "audioRecord.pcm");
 
+        // 模型资源分配
 //        Model.Options options;
 //        CompatibilityList compatList = new CompatibilityList();
 //
@@ -172,67 +170,66 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-
-
-
-    @SuppressLint("MissingPermission")
-    private void startRecording() {
-        audioRecord = new AudioRecord(MediaRecorder.AudioSource.MIC,
-                SAMPLE_RATE_IN_HZ, IN_CHANNEL_CONFIG, AUDIO_FORMAT, AUDIO_BUFFER_SIZE*2);
-        audioRecord.startRecording();
-        mIsRecording = true;
-        CustomCommonUtils.showToast(context,"正在录制中......");
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-//                录音
-                float[][] inputData = recordAudio();
-
-//                // 模型推理
-//                float[] result_per = tfliteInfer(inputData, outputData)[0];
-//                int maxIndex = CustomCommonUtils.findMaxIndex(result_per);
-
-                String result = modelInference(model,inputData,context);
-//                结果显示
-                resultView.setText(result);
-//                tflite.close();
-            }
-        }).start();
-
-    }
-
-    // 录制音频
-    private float[][] recordAudio() {
-        // 录制2.5秒音频
-        floatBuffer = new float[AUDIO_BUFFER_SIZE];
-        long startTime = System.currentTimeMillis();
-        while (mIsRecording) {
-            int numSamplesRead = audioRecord.read(audioBuffer, 0, audioBuffer.length);
-//            if (numSamplesRead == AudioRecord.ERROR_INVALID_OPERATION ||
-//                    numSamplesRead == AudioRecord.ERROR_BAD_VALUE) {
-//                continue;
+//
+//    @SuppressLint("MissingPermission")
+//    private void startRecording() {
+//        audioRecord = new AudioRecord(MediaRecorder.AudioSource.MIC,
+//                SAMPLE_RATE_IN_HZ, IN_CHANNEL_CONFIG, AUDIO_FORMAT, AUDIO_BUFFER_SIZE*2);
+//        audioRecord.startRecording();
+//        mIsRecording = true;
+//        CustomCommonUtils.showToast(context,"正在录制中......");
+//        new Thread(new Runnable() {
+//            @Override
+//            public void run() {
+////                录音
+//                float[][] inputData = recordAudio();
+//
+////                // 模型推理
+////                float[] result_per = tfliteInfer(inputData, outputData)[0];
+////                int maxIndex = CustomCommonUtils.findMaxIndex(result_per);
+//
+//                String result = modelInference(model,inputData,context);
+////                结果显示
+//                resultView.setText(result);
+////                tflite.close();
 //            }
-            for (int i = 0; i < numSamplesRead; i++) {
-                floatBuffer[i] = (float) audioBuffer[i] / Short.MAX_VALUE;
-            }
-            long currentTime = System.currentTimeMillis();
-            if (currentTime - startTime >= RECORD_DURATION_MS) {
-                btnStartRecord.setText("开始录音");
-                btnStartRecord.setBackgroundColor(Color.rgb(103,80,164));
-                stopRecording();
-                break;
-            }
-        }
+//        }).start();
+//
+//    }
+//
+//    // 录制音频
+//    private float[][] recordAudio() {
+//        // 录制2.5秒音频
+//        floatBuffer = new float[AUDIO_BUFFER_SIZE];
+//        long startTime = System.currentTimeMillis();
+//        while (mIsRecording) {
+//            int numSamplesRead = audioRecord.read(audioBuffer, 0, audioBuffer.length);
+////            if (numSamplesRead == AudioRecord.ERROR_INVALID_OPERATION ||
+////                    numSamplesRead == AudioRecord.ERROR_BAD_VALUE) {
+////                continue;
+////            }
+//            for (int i = 0; i < numSamplesRead; i++) {
+//                floatBuffer[i] = (float) audioBuffer[i] / Short.MAX_VALUE;
+//            }
+//            long currentTime = System.currentTimeMillis();
+//            if (currentTime - startTime >= RECORD_DURATION_MS) {
+//                btnStartRecord.setText("开始录音");
+//                btnStartRecord.setBackgroundColor(Color.rgb(103,80,164));
+//                stopRecording();
+//                break;
+//            }
+//        }
+//
+//        float[][] inputData = new float[1][floatBuffer.length];
+//        inputData[0]=floatBuffer;
+//
+//        // 写pcm文件
+//        pcmFile = new File(getExternalFilesDir(Environment.DIRECTORY_MUSIC), "audioRecord.pcm");
+//        CustomCommonUtils.toPcm(audioBuffer,pcmFile);
+//
+//        return inputData;
+//    }
 
-        float[][] inputData = new float[1][floatBuffer.length];
-        inputData[0]=floatBuffer;
-
-        // 写pcm文件
-        pcmFile = new File(getExternalFilesDir(Environment.DIRECTORY_MUSIC), "audioRecord.pcm");
-        CustomCommonUtils.toPcm(audioBuffer,pcmFile);
-
-        return inputData;
-    }
     @SuppressLint("MissingPermission")
     private void continueRecording() {
 //        初始化录音
@@ -247,7 +244,6 @@ public class MainActivity extends AppCompatActivity {
             public void run() {
                 executor = new ScheduledThreadPoolExecutor(1);
                 executor.scheduleAtFixedRate(task, 0, 1500, TimeUnit.MILLISECONDS);
-
             }
         }).start();
 
@@ -340,7 +336,6 @@ public class MainActivity extends AppCompatActivity {
         float score = category.getScore();
         return label+" : "+score;
     }
-
 
     // 播放Wav文件
     private void playWav(String filePath) throws IOException{
@@ -441,22 +436,4 @@ public class MainActivity extends AppCompatActivity {
 //            testLabels[i] = index;
 //        }
     }
-
-//    private void recognizeAudio(String filePath) {
-//        // load TensorFlow model and perform recognition
-//        try {
-//            tflite = new Interpreter(loadModelFile(this, MODEL_FILE));
-//            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-//                byte[] audioData = Files.readAllBytes(Paths.get(filePath));
-//                float[] audioFloatData = new float[audioData.length / 2];
-//                ByteBuffer.wrap(audioData).order(ByteOrder.LITTLE_ENDIAN)
-//                        .asShortBuffer().get(audioFloatData);
-//                float[][] output = new float[1][192];
-//                tflite.run(audioFloatData, output);
-//            }
-//        } catch (IOException e) {
-//            throw new RuntimeException(e);
-//        }
-//
-//    }
 }

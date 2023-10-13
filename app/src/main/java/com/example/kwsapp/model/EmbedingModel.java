@@ -29,21 +29,21 @@ public class EmbedingModel implements Runnable {
     static TextView showTrainResultView;
     private static String text="";
     private static Activity activity;
-    public EmbedingModel(Context context,String modelFile){
-        this.context = context;
-        this.MODEL_FILE = modelFile;
-        this.activity = (Activity)context;
+    public EmbedingModel(Context appContext,String modelFile){
+        context = appContext;
+        MODEL_FILE = modelFile;
+        activity = (Activity)context;
         try {
             interpreter = new Interpreter(CustomCommonUtils.loadModelFile(context, modelFile));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
-    public EmbedingModel(Context context){
-        this.context = context;
+    public EmbedingModel(Context appContext){
+        context = appContext;
     }
-    public EmbedingModel(Interpreter interpreter){
-        this.interpreter = interpreter;
+    public EmbedingModel(Interpreter mInterpreter){
+        interpreter = mInterpreter;
     }
 
     public EmbedingModel(){

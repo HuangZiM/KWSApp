@@ -51,11 +51,12 @@
         android:id="@+id/model_select"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:layout_marginStart="20dp"
         android:text="模型选择："
-        android:layout_marginLeft="20dp"
         android:textSize="18dp"
-        app:layout_constraintTop_toBottomOf="@+id/show_filelist"
-        tools:layout_editor_absoluteX="96dp" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/show_filelist" />
 
     <View
         android:id="@+id/lineView"
@@ -132,5 +133,27 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/fixed_show3"
         tools:layout_editor_absolute="0dp" />
+
+    <TextView
+        android:id="@+id/fixed_show2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="52dp"
+        android:text="当前唤醒词为: "
+        app:layout_constraintBottom_toTopOf="@+id/model_select"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/fixed_file" />
+
+    <TextView
+        android:id="@+id/show_keyword"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="0dp"
+        android:layout_marginTop="52dp"
+        android:text="null"
+        app:layout_constraintBottom_toTopOf="@+id/model_select"
+        app:layout_constraintStart_toEndOf="@+id/fixed_show2"
+        app:layout_constraintTop_toBottomOf="@+id/fixed_file" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

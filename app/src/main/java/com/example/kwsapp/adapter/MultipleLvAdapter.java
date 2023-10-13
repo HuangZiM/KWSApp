@@ -1,4 +1,4 @@
-package com.example.kwsapp.Adapter;
+package com.example.kwsapp.adapter;
 
 import android.content.Context;
 import android.view.LayoutInflater;
@@ -11,18 +11,16 @@ import android.widget.TextView;
 
 import com.example.kwsapp.R;
 
-import java.util.List;
-
 public class MultipleLvAdapter extends BaseAdapter {
 
     private String[] audioPathList;
     private Context context;
     private ListView listView;
 
-    public MultipleLvAdapter(String[] listPath, Context context,ListView lv) {
-        this.audioPathList = listPath;
-        this.context = context;
-        this.listView = lv;
+    public MultipleLvAdapter(Context appContext,String[] listPath,ListView lv) {
+        audioPathList = listPath;
+        context = appContext;
+        listView = lv;
     }
     public String[] getListPath() {
         return audioPathList;

@@ -42,6 +42,7 @@ public class TrainModelActivity extends AppCompatActivity {
     private static Button btnSelectFile;
     private static Button btnCollectSimple;
     private static Button btnStartTrain;
+    private static TextView keywordView;
     private static TextView showFlieSelectView;
     private static TextView showTrainResultView;
     private static TextView showResultView;
@@ -49,7 +50,7 @@ public class TrainModelActivity extends AppCompatActivity {
     private static String MODEL_FILE;
     private static Context context;
     private static File trainDir;
-    private static File audioDir;
+    private static File wavDir;
     private static File baseModelDir;
     private static String BACKGROUND_NOISE = "background_noise";
     private static String SILENCE = "silence";
@@ -69,12 +70,13 @@ public class TrainModelActivity extends AppCompatActivity {
 
         trainDir = context.getExternalFilesDir("trainingDataSet");
         baseModelDir = context.getExternalFilesDir("baseModel");
-        audioDir = context.getExternalFilesDir(Environment.DIRECTORY_MUSIC);
+        wavDir = new File(context.getExternalFilesDir("audioFile"), "wavFile");
 
         btnCollectSimple = findViewById(R.id.collect_simple);
         btnSelectFile = findViewById(R.id.selectfile);
         btnStartTrain = findViewById(R.id.start_train_model);
         showFlieSelectView = findViewById(R.id.show_filelist);
+        keywordView = findViewById(R.id.show_keyword);
         showFlieSelectView.setMovementMethod(ScrollingMovementMethod.getInstance());
         showTrainResultView = findViewById(R.id.show_train_result);
         showTrainResultView.setMovementMethod(ScrollingMovementMethod.getInstance()); // 可滚动
@@ -120,7 +122,7 @@ public class TrainModelActivity extends AppCompatActivity {
         modelFile = baseModelDir.list();
         sprSelectModel = findViewById(R.id.selectModel);
         arrayAdapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, modelFile);
-        arrayAdapter.setDropDownViewResource(android.R.layout.simple_dropdown_item_1line);
+        arrayAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         sprSelectModel.setAdapter(arrayAdapter);
         sprSelectModel.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
@@ -147,7 +149,8 @@ public class TrainModelActivity extends AppCompatActivity {
                         btnStartTrain.setBackgroundColor(Color.rgb(255, 10, 10));
                         showResultView.setText("模型正在训练中，请等待。");
 
-                        customKeyword = "xiaowenxiaowen";
+                        customKeyword = (String) keywordView.getText();
+                        Log.e("check","customKeyword: "+customKeyword);
                         // 判断文件夹是否存在
                         File customFolder = new File(trainDir, customKeyword);
                         deleteFolder(customFolder);
@@ -159,7 +162,7 @@ public class TrainModelActivity extends AppCompatActivity {
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                                     File labelDir = new File(trainDir, customKeyword);
                                     Files.copy(
-                                            Paths.get((new File(audioDir, fileBaseName)).toURI()),
+                                            Paths.get((new File(wavDir, fileBaseName)).toURI()),
                                             Paths.get((new File(labelDir, fileBaseName)).toURI()),
                                             StandardCopyOption.REPLACE_EXISTING);
                                 }
@@ -280,6 +283,7 @@ public class TrainModelActivity extends AppCompatActivity {
                 stringBuffer.append(sf+"\n");
             }
             showFlieSelectView.setText(stringBuffer);
+            keywordView.setText(selectFileList.get(1).split("[_]")[0]);
         }
     }
 

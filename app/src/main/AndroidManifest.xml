@@ -28,6 +28,10 @@
             android:exported="true">
         </activity>
         <activity
+            android:name=".AudioCollectActivity"
+            android:exported="true">
+        </activity>
+        <activity
             android:name=".MultiChoiceListActivity"
             android:exported="true">
         </activity>
