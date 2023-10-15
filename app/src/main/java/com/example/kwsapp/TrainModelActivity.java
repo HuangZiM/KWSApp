@@ -3,11 +3,10 @@ package com.example.kwsapp;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.AssetManager;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
-import android.os.Handler;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.text.method.ScrollingMovementMethod;
@@ -16,25 +15,31 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.kwsapp.model.EmbedingModel;
+import com.example.kwsapp.model.BaseModel;
+import com.example.kwsapp.model.EnableTrainModel;
 import com.example.kwsapp.utils.CustomCommonUtils;
 import com.example.kwsapp.utils.CustomLabelCode;
+import com.example.kwsapp.utils.audioUtils.CustomAudioRecord;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 
 public class TrainModelActivity extends AppCompatActivity {
 
@@ -46,21 +51,27 @@ public class TrainModelActivity extends AppCompatActivity {
     private static TextView showFlieSelectView;
     private static TextView showTrainResultView;
     private static TextView showResultView;
+    private static EditText editEpochs;
     private static Spinner sprSelectModel;
-    private static String MODEL_FILE;
+    private static String MODEL_FILE = "baseModel.tflite";
+    private static String ENABLE_MODEL_FILE;
     private static Context context;
     private static File trainDir;
     private static File wavDir;
-    private static File baseModelDir;
-    private static String BACKGROUND_NOISE = "background_noise";
-    private static String SILENCE = "silence";
+    private static String NOISE = "noise";
+    private static String OTHER_KW = "otherKeyword";
+    private static String KEYWORD;
     private static String customKeyword;
     private static int CLASS_NUM = 3;
     static List<String> selectFileList;
-    private Handler mHandler = new Handler();
-    private static EmbedingModel embedingModel;
+    private static EnableTrainModel embedingModel;
     private static boolean isTraining = false;
     private static String[] modelFile;
+    private static int output_cnt = 128;
+    private static  int batchSize = 64;
+    private static String NOISE_FEATURE_FILE = "noise_feature.bin";
+    private static String TRAIN_DIR_NAME = "trainDatasets";
+    private static String OTHER_KW_FEATURE_FILE = "otherKeyword_feature.bin";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -68,10 +79,16 @@ public class TrainModelActivity extends AppCompatActivity {
         setContentView(R.layout.train_model_main);
         context = this;
 
-        trainDir = context.getExternalFilesDir("trainingDataSet");
-        baseModelDir = context.getExternalFilesDir("baseModel");
+//        trainDir = context.getExternalFilesDir("trainingDataSet");
+//        baseModelDir = context.getExternalFilesDir("baseModel");
+
         wavDir = new File(context.getExternalFilesDir("audioFile"), "wavFile");
 
+        if (!wavDir.exists()){
+            wavDir.mkdirs();
+        }
+//
+        editEpochs = findViewById(R.id.edit_epochs);
         btnCollectSimple = findViewById(R.id.collect_simple);
         btnSelectFile = findViewById(R.id.selectfile);
         btnStartTrain = findViewById(R.id.start_train_model);
@@ -123,16 +140,22 @@ public class TrainModelActivity extends AppCompatActivity {
             }
         });
 
-        modelFile = baseModelDir.list();
-        sprSelectModel = findViewById(R.id.selectModel);
+//        modelFile = baseModelDir.list();
+        try {
+              modelFile = context.getAssets().list("model");
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        sprSelectModel = findViewById(R.id.select_train_Model);
         arrayAdapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, modelFile);
         arrayAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         sprSelectModel.setAdapter(arrayAdapter);
         sprSelectModel.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                MODEL_FILE = modelFile[position];
-                Log.e("check",MODEL_FILE);
+                ENABLE_MODEL_FILE = modelFile[position];
+                Log.e("check",ENABLE_MODEL_FILE);
             }
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
@@ -143,67 +166,74 @@ public class TrainModelActivity extends AppCompatActivity {
         btnStartTrain.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                // 检验已选文件
-                if (filterSelectFile(selectFileList)) {
-                    if (!isTraining){
-//                    Log.e("check","33333333: "+ selectFileList.get(0));
-
-                        isTraining = true;
-                        btnStartTrain.setText("正在训练");
-                        btnStartTrain.setBackgroundColor(Color.rgb(255, 10, 10));
-                        showResultView.setText("模型正在训练中，请等待。");
-
-                        customKeyword = (String) keywordView.getText();
-                        Log.e("check","customKeyword: "+customKeyword);
-                        // 判断文件夹是否存在
-                        File customFolder = new File(trainDir, customKeyword);
-                        deleteFolder(customFolder);
-                        customFolder.mkdirs();
-
-                        // 拷贝选择后的唤醒词文件到训练文件目录下
-                        try {
-                            for (String fileBaseName : selectFileList) {
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                                    File labelDir = new File(trainDir, customKeyword);
-                                    Files.copy(
-                                            Paths.get((new File(wavDir, fileBaseName)).toURI()),
-                                            Paths.get((new File(labelDir, fileBaseName)).toURI()),
-                                            StandardCopyOption.REPLACE_EXISTING);
-                                }
-                            }
-                        } catch (IOException e) {
-                            throw new RuntimeException(e);
-                        }
-
-                        new Thread(new Runnable() {
-                            @Override
-                            public void run() {
-                                trainModel();
-                                runOnUiThread(new Runnable() {
-                                    @Override
-                                    public void run() {
-                                        btnStartTrain.setText("训练模型");
-                                        btnStartTrain.setBackgroundColor(Color.rgb(103,80,164));
-                                        showResultView.setText("模型训练完成，已保存!");
-                                        CustomCommonUtils.showCustomToast(context,"模型正在训练中，请等待。");
-                                    }
-                                });
-                            }
-                        }).start();
-                    }
-                }
+                train_model_bin();
             }
         });
     }
-    public static void trainModel(){
-        embedingModel = EmbedingModel.create(context, MODEL_FILE);
+
+    private void train_model_file(){
+        // 检验已选文件
+        if (filterSelectFile(selectFileList)) {
+            if (!isTraining){
+                // Log.e("check","33333333: "+ selectFileList.get(0));
+                isTraining = true;
+                btnStartTrain.setText("正在训练");
+                btnStartTrain.setBackgroundColor(Color.rgb(255, 10, 10));
+                showResultView.setText("模型正在训练中，请等待。");
+
+                customKeyword = (String) keywordView.getText();
+                Log.e("check","customKeyword: "+customKeyword);
+                // 判断文件夹是否存在
+                File customFolder = new File(trainDir, customKeyword);
+                deleteFolder(customFolder);
+                customFolder.mkdirs();
+
+                // 拷贝选择后的唤醒词文件到训练文件目录下
+                try {
+                    for (String fileBaseName : selectFileList) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            File labelDir = new File(trainDir, customKeyword);
+                            Files.copy(
+                                    Paths.get((new File(wavDir, fileBaseName)).toURI()),
+                                    Paths.get((new File(labelDir, fileBaseName)).toURI()),
+                                    StandardCopyOption.REPLACE_EXISTING);
+                        }
+                    }
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+
+                new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        start_trainModel_file();
+                        // 将标签写入文件
+
+
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                btnStartTrain.setText("训练模型");
+                                btnStartTrain.setBackgroundColor(Color.rgb(103,80,164));
+                                showResultView.setText("模型训练完成，已保存!");
+                            }
+                        });
+                    }
+                }).start();
+            }
+        }
+    }
+
+
+    public static void start_trainModel_file(){
+        embedingModel = EnableTrainModel.create(context, MODEL_FILE);
         String[] indexToLabel = getIndexToLabel(customKeyword);
         Log.e("check", String.valueOf(indexToLabel.length));
         Map<String, String[]> fileAbsPathAndLabel = getFileAbsPathAndLabel(indexToLabel);
         String[] audioFiles = fileAbsPathAndLabel.get("files");
         String[] labels = fileAbsPathAndLabel.get("labels");
-        Log.e("check", "files1: " + audioFiles[0] + "\nfiles4: " + audioFiles[1]);
-        Log.e("check", "labels1: " + labels[0] + "\nlabels4: " + labels[1]);
+        Log.e("check", "files1: " + audioFiles[0] + "\nfiles2: " + audioFiles[1]);
+        Log.e("check", "labels1: " + labels[0] + "\nlabels2: " + labels[1]);
 
         // 转换标签
         CustomLabelCode convertor = CustomLabelCode.fit(indexToLabel);
@@ -222,6 +252,67 @@ public class TrainModelActivity extends AppCompatActivity {
         embedingModel.close();
         embedingModel = null;
 
+        // 训练完成
+        isTraining = false;
+    }
+
+    private void train_model_bin(){
+        // 检验已选文件
+        if (filterSelectFile(selectFileList)) {
+            if (!isTraining){
+                // Log.e("check","33333333: "+ selectFileList.get(0));
+                isTraining = true;
+                btnStartTrain.setText("正在训练");
+                btnStartTrain.setBackgroundColor(Color.rgb(255, 10, 10));
+                showResultView.setText("模型正在训练中，请等待。");
+                int epochs = Integer.valueOf(editEpochs.getText().toString());
+                new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        start_trainModel_bin(epochs,batchSize);
+
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                btnStartTrain.setText("训练模型");
+                                btnStartTrain.setBackgroundColor(Color.rgb(103,80,164));
+                                showResultView.setText("模型训练完成，已保存!");
+                                CustomCommonUtils.showCustomToast(context,"模型训练完成，已保存!");
+                            }
+                        });
+                    }
+                }).start();
+            }
+        }
+
+    }
+    public static void start_trainModel_bin(int epochs,int batchSize){
+        embedingModel = EnableTrainModel.create(context, ENABLE_MODEL_FILE);
+        String[] indexToLabel = getIndexToLabel(KEYWORD);
+        Log.e("check", String.valueOf(indexToLabel.length));
+
+        Map<String, float[][]> audioDataAndLabel = getAudioDataAndLabel(indexToLabel);
+        float[][] audiosFeatures = audioDataAndLabel.get("audios_feature");
+        float[][] audiosLabels = audioDataAndLabel.get("audios_labels");
+        Log.e("check", "files 1: " + audiosFeatures[0] + "\nfiles 2: " + audiosFeatures[1]);
+        Log.e("check", "labels 1: " + audiosLabels[0] + "\nlabels : " + audiosLabels[1]);
+
+        // 模型训练
+        embedingModel.train(audiosFeatures, audiosLabels, epochs, batchSize);
+
+        // 保存权重
+        File outputFile = new File(context.getExternalFilesDir("modelCKPT"),
+                KEYWORD +"_"+ ENABLE_MODEL_FILE.split("[.]")[0]+ ".ckpt");
+        embedingModel.save(outputFile);
+
+        // 关闭模型
+        embedingModel.close();
+        embedingModel = null;
+
+        // 将标签写入文件
+        String labelOutputFile = new File(context.getExternalFilesDir("modelLabels"),
+                KEYWORD +"_"+ ENABLE_MODEL_FILE.split("[.]")[0]+ ".bin").getAbsolutePath();
+        CustomCommonUtils.writeStringArrayToFile(indexToLabel,labelOutputFile);
         // 训练完成
         isTraining = false;
     }
@@ -270,7 +361,7 @@ public class TrainModelActivity extends AppCompatActivity {
         String absolutePath = new File(absoluteLabelPath, "bg_2023.wav").getAbsoluteFile().getAbsolutePath();
 
         Log.e("check","total: "+absolutePath);
-        float[] floats = CustomCommonUtils.readWavFile(absolutePath);
+        float[] floats = CustomAudioRecord.readWavFile(absolutePath);
         Log.e("check","total: "+floats.length);
     }
     /**
@@ -286,8 +377,9 @@ public class TrainModelActivity extends AppCompatActivity {
             for (String sf : selectFileList) {
                 stringBuffer.append(sf+"\n");
             }
+            KEYWORD = selectFileList.get(0).split("[_]")[0];
             showFlieSelectView.setText(stringBuffer);
-            keywordView.setText(selectFileList.get(1).split("[_]")[0]);
+            keywordView.setText(KEYWORD);
         }
     }
 
@@ -296,8 +388,8 @@ public class TrainModelActivity extends AppCompatActivity {
      */
     private static String[] getIndexToLabel(String customKeyword){
         String[] indexToLabel = new String[3];
-        indexToLabel[0] = BACKGROUND_NOISE;
-        indexToLabel[1] = SILENCE;
+        indexToLabel[0] = NOISE;
+        indexToLabel[1] = OTHER_KW;
         indexToLabel[2] = customKeyword;
 //        File[] listFiles = trainDir.listFiles();
 //        for (File file : listFiles) {
@@ -327,6 +419,105 @@ public class TrainModelActivity extends AppCompatActivity {
         }
     }
 
+
+    /**
+     * 获取Map 里面存了 采样点 和 标签列表
+     */
+    private static Map<String, float[][]> getAudioDataAndLabel(String[] indexToLabel){
+        HashMap<String, float[][]> map = new HashMap<>();
+        AssetManager assetManager = context.getAssets();
+        try {
+            InputStream noiseBin = assetManager.open(TRAIN_DIR_NAME + "/" + NOISE_FEATURE_FILE);
+            float[] noiseFloatsFlatten = CustomAudioRecord.readWavFileBin(noiseBin);
+
+            InputStream silenceBin = assetManager.open(TRAIN_DIR_NAME + "/" + OTHER_KW_FEATURE_FILE);
+            float[] silenceFloatsFlatten = CustomAudioRecord.readWavFileBin(silenceBin);
+            Log.e("check","silenceAudioNum +++ : "+silenceFloatsFlatten.length);
+            // data process
+            int sliceNum = output_cnt;
+            ArrayList<float[]> floatsDataArray = new ArrayList<float[]>();
+            ArrayList<String> labelsArray = new ArrayList<String>();
+            // 1. noise data process
+            int startIndex = 0;
+            while (startIndex<noiseFloatsFlatten.length){
+                int endIndex = Math.min(startIndex+sliceNum, noiseFloatsFlatten.length);
+                float[] subfloats = new float[endIndex - startIndex];
+                System.arraycopy(noiseFloatsFlatten,startIndex,subfloats,0,endIndex-startIndex);
+                floatsDataArray.add(subfloats);
+                labelsArray.add(NOISE);
+                startIndex=endIndex;
+            }
+            // 2. other keyword data process
+            startIndex = 0;
+            while (startIndex<silenceFloatsFlatten.length){
+                int endIndex = Math.min(startIndex+sliceNum, silenceFloatsFlatten.length);
+                float[] subfloats = new float[endIndex - startIndex];
+                System.arraycopy(silenceFloatsFlatten,startIndex,subfloats,0,endIndex-startIndex);
+                floatsDataArray.add(subfloats);
+                labelsArray.add(OTHER_KW);
+                startIndex=endIndex;
+            }
+
+            // 3.customKeyword process
+//            selectFileList --> string[]
+            ArrayList<float[]> keywordWavArray = new ArrayList<>();
+            for (String file : selectFileList) {
+                String subFileAbsPath = new File(wavDir, file).getAbsolutePath();
+                Log.e("check","- file:"+subFileAbsPath);
+                float[] floats = CustomAudioRecord.readWavFile(subFileAbsPath);
+                Log.e("check","- floats:"+floats[20000]);
+                keywordWavArray.add(floats);
+            }
+            float[][] inputWavFloats = new float[keywordWavArray.size()][40000];
+            for (int i = 0; i < keywordWavArray.size(); i++) {
+                inputWavFloats[i] = keywordWavArray.get(i);
+            }
+            float v = inputWavFloats[0][20000];
+
+            Log.e("check","- floats2:"+v);
+
+            // 跑模型得出 keyword 特征
+            BaseModel baseModel = new BaseModel(context, MODEL_FILE, output_cnt);
+            float[][] outputFeature = baseModel.infer(inputWavFloats);
+            Log.e("check","---"+outputFeature.length+"\n"+outputFeature[0].length);
+            Log.e("check","---"+outputFeature[0][88]);
+            for (float[] floats : outputFeature) {
+                floatsDataArray.add(floats);
+                labelsArray.add(KEYWORD);
+            }
+            Log.e("check","---keyword:  "+labelsArray.get(labelsArray.size()-1));
+            Log.e("check","---SimpleLegth:  "+labelsArray.size());
+
+            // 打乱数组
+            // 打乱
+            long seed = System.nanoTime();
+            Collections.shuffle(floatsDataArray,new Random(seed));
+            Collections.shuffle(labelsArray,new Random(seed));
+
+            float[][] audio_feature = new float[floatsDataArray.size()][];
+            for (int i = 0; i < floatsDataArray.size(); i++) {
+                audio_feature[i] = floatsDataArray.get(i);
+            }
+
+            CustomLabelCode convertor = CustomLabelCode.fit(indexToLabel);
+            String[] labelList = labelsArray.toArray(new String[0]);
+            float[][] audiolabels = convertor.convertDigitCode2D(labelList);
+
+            Log.e("check","---audiolabels:  "+audiolabels[audiolabels.length-1][0]);
+            Log.e("check","---audiolabelslength:  "+audiolabels.length);
+
+            map.put("audios_feature",audio_feature);
+            map.put("audios_labels",audiolabels);
+
+
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        return map;
+    }
+
+
+
     /**
      * 获取Map 里面存了 文件列表 和 标签列表
      */
@@ -347,6 +538,12 @@ public class TrainModelActivity extends AppCompatActivity {
                 listFiles(file,filePathArray,labelArray,label);
             }
         }
+        //
+
+        // 打乱
+        long seed = System.nanoTime();
+        Collections.shuffle(filePathArray,new Random(seed));
+        Collections.shuffle(labelArray,new Random(seed));
 
         String[] fileList = filePathArray.toArray(new String[0]);
         String[] labelList = labelArray.toArray(new String[0]);
@@ -355,6 +552,10 @@ public class TrainModelActivity extends AppCompatActivity {
         hashMap.put("labels",labelList);
         return hashMap;
     }
+
+
+
+
 
 //    private static void trainModel(Context context,String[] inputFiles,float[] inputLabels,int epochs,int batchSize){
 //        try (Interpreter interpreter = new Interpreter(CustomCommonUtils.loadModelFile(context, MODEL_FILE))){
@@ -479,4 +680,17 @@ public class TrainModelActivity extends AppCompatActivity {
 //            throw new RuntimeException(e);
 //        }
 //    }
+    @Override
+    public void onBackPressed() {
+        // 获取Spinner对象
+        Spinner spinner = findViewById(R.id.select_train_Model);
+
+        // 执行刷新操作，例如重新设置Adapter或者重新加载数据源
+        // 例如：
+        // ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, newData);
+        // spinner.setAdapter(adapter);
+
+        // 调用父类的onBackPressed()方法，以确保返回操作正常执行
+        super.onBackPressed();
+}
 }

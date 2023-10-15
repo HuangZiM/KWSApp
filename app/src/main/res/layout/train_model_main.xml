@@ -20,7 +20,7 @@
         android:id="@+id/selectfile"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="5dp"
         android:text="文件选择"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -31,6 +31,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="20dp"
+        android:layout_marginTop="5dp"
         android:text="选择唤醒词文件:"
         android:textSize="18dp"
         app:layout_constraintStart_toStartOf="parent"
@@ -40,12 +41,14 @@
         android:id="@+id/fixed_file2"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
         android:text="(不少于5个)"
-        android:textSize="14dp"
         android:textColor="#FF3F3F"
-        app:layout_constraintBottom_toBottomOf="@+id/lineView"
+        android:textSize="14dp"
+        app:layout_constraintBottom_toTopOf="@+id/show_filelist"
         app:layout_constraintStart_toEndOf="@+id/fixed_file"
-        app:layout_constraintTop_toBottomOf="@+id/selectfile" />
+        app:layout_constraintTop_toBottomOf="@+id/selectfile"
+        app:layout_constraintVertical_bias="0.7" />
 
     <TextView
         android:id="@+id/model_select"
@@ -81,7 +84,7 @@
         tools:layout_editor_absolute="0dp" />
 
     <Spinner
-        android:id="@+id/selectModel"
+        android:id="@+id/select_train_Model"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginLeft="20dp"
@@ -97,14 +100,16 @@
         android:layout_marginTop="10dp"
         android:text="开始训练"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.065"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/selectModel" />
+        app:layout_constraintTop_toBottomOf="@+id/select_train_Model" />
 
     <TextView
         android:id="@+id/fixed_show3"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="20dp"
+        android:layout_marginTop="10dp"
         android:text="训练结果："
         android:textSize="18dp"
         app:layout_constraintStart_toStartOf="parent"
@@ -114,9 +119,10 @@
         android:id="@+id/show_train_progress"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="7dp"
         android:text="(显示进度)"
-        android:textSize="14dp"
         android:textColor="#FF3F3F"
+        android:textSize="14dp"
         app:layout_constraintBottom_toTopOf="@+id/show_train_result"
         app:layout_constraintStart_toEndOf="@+id/fixed_show3"
         app:layout_constraintTop_toBottomOf="@+id/start_train_model" />
@@ -149,11 +155,35 @@
         android:id="@+id/show_keyword"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="0dp"
-        android:layout_marginTop="52dp"
         android:text="null"
         app:layout_constraintBottom_toTopOf="@+id/model_select"
         app:layout_constraintStart_toEndOf="@+id/fixed_show2"
-        app:layout_constraintTop_toBottomOf="@+id/fixed_file" />
+        app:layout_constraintTop_toBottomOf="@+id/show_filelist" />
+
+    <TextView
+        android:id="@+id/fixed_show_epoch"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:text="Epochs:"
+        app:layout_constraintBottom_toTopOf="@+id/show_train_progress"
+        app:layout_constraintStart_toEndOf="@+id/start_train_model"
+        app:layout_constraintTop_toBottomOf="@+id/select_train_Model"
+        app:layout_constraintVertical_bias="0.45" />
+
+    <EditText
+        android:id="@+id/edit_epochs"
+        android:layout_width="100dp"
+        android:layout_height="35dp"
+        android:layout_marginStart="5dp"
+        android:layout_marginTop="15dp"
+        android:layout_weight="0.5"
+        android:ems="1"
+        android:hint="请输入训练次数"
+        android:inputType="text"
+        android:text="500"
+        android:textSize="12sp"
+        app:layout_constraintStart_toEndOf="@+id/fixed_show_epoch"
+        app:layout_constraintTop_toBottomOf="@+id/select_train_Model" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

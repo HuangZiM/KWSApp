@@ -1,5 +1,7 @@
 package com.example.kwsapp.utils;
 
+import android.util.Log;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -50,7 +52,7 @@ public class CustomLabelCode {
     }
 
     /**
-     * 数字编码
+     * 数字编码 1D
      */
     public float[] convertDigitCode(String[] labelArr){
         float[] digitCode = new float[labelArr.length];
@@ -59,6 +61,20 @@ public class CustomLabelCode {
         }
         for (int i = 0; i < labelArr.length; i++) {
             digitCode[i]= labelToIndex.get(labelArr[i]);
+        }
+        return digitCode;
+    }
+
+    /**
+     * 数字编码 2D
+     */
+    public float[][] convertDigitCode2D(String[] labelArr){
+        float[][] digitCode = new float[labelArr.length][1];
+        if (labelToIndex==null){
+            labelToIndex = _labelToIndex();
+        }
+        for (int i = 0; i < labelArr.length; i++) {
+            digitCode[i][0] =labelToIndex.get(labelArr[i]);
         }
         return digitCode;
     }

@@ -30,23 +30,49 @@
         app:layout_constraintEnd_toEndOf="parent" />
 
     <TextView
-        android:layout_width="154dp"
-        android:layout_height="37dp"
-        android:layout_marginStart="44dp"
-        android:layout_marginTop="44dp"
-        android:text="输出结果："
-        android:textSize="24dp"
+        android:id="@+id/fixed_select_model"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="36dp"
+        android:text="选择模型"
+        android:textSize="20dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="125dp"
+        android:text="输出结果"
+        android:textSize="20dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <Spinner
+        android:id="@+id/select_model"
+        android:layout_width="300dp"
+        android:layout_height="35dp"
+        android:layout_marginTop="75dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:background="@drawable/spinner_border"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/result_text_view"
-        android:layout_width="318dp"
-        android:layout_height="347dp"
-        android:layout_marginStart="44dp"
-        android:layout_marginTop="100dp"
+        android:layout_width="320dp"
+        android:layout_height="350dp"
+        android:layout_marginTop="160dp"
+        android:padding="10dp"
         android:text="0"
         android:textSize="16dp"
+        android:background="@drawable/spinner_border"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.505"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 

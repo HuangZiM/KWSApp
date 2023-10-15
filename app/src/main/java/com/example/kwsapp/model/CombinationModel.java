@@ -1,0 +1,42 @@
+package com.example.kwsapp.model;
+
+import android.content.Context;
+import android.util.Log;
+
+import java.io.File;
+
+public class CombinationModel {
+    Context context;
+    BaseModel baseModel;
+    EnableTrainModel enableTrainModel;
+    int CLASS_NUM = 3;
+
+    public CombinationModel(Context appContext, String baseModelName, String enableTrainModelName, File ckptFile){
+        context = appContext;
+        // 初始化基础模型模型
+        baseModel = new BaseModel(context, baseModelName);
+        // 创建已经训练的模型
+        enableTrainModel = EnableTrainModel.create(context, enableTrainModelName);
+        // 装载权重
+        enableTrainModel.loadWeights(ckptFile);
+    }
+
+
+
+    public CombinationModel(Context appContext, String baseModelName, String enableTrainModelName, String ckptFilePath){
+        context = appContext;
+        // 初始化基础模型模型
+        baseModel = new BaseModel(context, baseModelName);
+        // 创建已经训练的模型
+        enableTrainModel = EnableTrainModel.create(context, enableTrainModelName);
+        // 装载权重
+        enableTrainModel.loadWeights(ckptFilePath);
+        Log.e("check","模型已经加载完成");
+    }
+
+    public float[] infer(float[][] inputWavFloats){
+        float[][] outputFeature = baseModel.infer(inputWavFloats);
+        float[] infer = enableTrainModel.infer(outputFeature);
+        return infer;
+    }
+}

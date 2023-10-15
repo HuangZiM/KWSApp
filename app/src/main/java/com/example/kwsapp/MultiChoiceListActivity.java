@@ -26,15 +26,18 @@ public class MultiChoiceListActivity extends AppCompatActivity {
     private Context context;
     private Button btnCommit;
     private Button btnCancel;
-
+    private File wavDir;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.listview_flie);
         context=this;
-        File wavFile = new File(getExternalFilesDir("audioFile"),"wavFile");
+        wavDir = new File(getExternalFilesDir("audioFile"),"wavFile");
+        if (!wavDir.exists()){
+            wavDir.mkdirs();
+        }
 //        getData();
-        audioFileList = wavFile.list();
+        audioFileList = wavDir.list();
 
         mlistview = findViewById(R.id.lv);
         btnCommit = findViewById(R.id.commit);

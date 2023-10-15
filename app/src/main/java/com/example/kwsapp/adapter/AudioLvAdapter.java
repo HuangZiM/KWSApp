@@ -13,8 +13,11 @@ import android.widget.ListView;
 import android.widget.TextView;
 
 import com.example.kwsapp.R;
+import com.example.kwsapp.utils.CustomCommonUtils;
+import com.example.kwsapp.utils.audioUtils.CustomAudioRecord;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 
 public class AudioLvAdapter extends BaseAdapter {
@@ -64,6 +67,9 @@ public class AudioLvAdapter extends BaseAdapter {
             convertView = LayoutInflater.from(context).inflate(R.layout.listview_item2,null);
             viewHolder.tvContext = convertView.findViewById(R.id.tv_audio);
             viewHolder.btnDelete = convertView.findViewById(R.id.btn_delete);
+            viewHolder.btnDelete.setClickable(true);
+            viewHolder.btnPlay = convertView.findViewById(R.id.btn_play);
+            viewHolder.btnPlay.setClickable(true);
             convertView.setTag(viewHolder);
         }else {
             viewHolder = (ViewHolder) convertView.getTag();
@@ -90,12 +96,33 @@ public class AudioLvAdapter extends BaseAdapter {
                         .show();
             }
         });
+        viewHolder.btnPlay.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String fileName = audioPathList.get(position);
+                File wavDir = new File(context.getExternalFilesDir("audioFile"),"wavFile");
+                if (new File(wavDir, fileName).exists()) {
+                    String wavFilePath = new File(wavDir, fileName).getAbsolutePath();
+                    try {
+                        CustomAudioRecord.playWav(wavFilePath);
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                }else {
+                    CustomCommonUtils.showCustomToast(context,"文件已被删除");
+                    audioPathList.remove(position);
+                    notifyDataSetChanged();
+                }
+
+            }
+        });
         return convertView;
     }
 
     private final class ViewHolder{
         private TextView tvContext;
-        private Button btnDelete;
+        private TextView btnDelete;
+        private TextView btnPlay;
 
     }
 }

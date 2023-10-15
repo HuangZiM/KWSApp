@@ -47,6 +47,9 @@ public class AudioCollectActivity extends AppCompatActivity {
         setContentView(R.layout.audio_record);
         context = this;
         wavDir = new File(getExternalFilesDir("audioFile"), "wavFile");
+        if (!wavDir.exists()){
+            wavDir.mkdir();
+        }
         btnStartRecord = findViewById(R.id.record_audio);
         nameEdit = findViewById(R.id.name);
         genderEdit = findViewById(R.id.gender);

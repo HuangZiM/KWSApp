@@ -14,9 +14,27 @@
         android:ellipsize="end"
         android:padding="8dp"
         android:textSize="14sp" />
-    <Button
+
+    <TextView
+        android:id="@+id/btn_play"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_margin="3px"
+        android:background="@drawable/textview_border"
+        android:backgroundTint="#4A4A4A"
+        android:padding="6dp"
+        android:text="播放"
+        android:textColor="#FFFFFF" />
+
+    <TextView
         android:id="@+id/btn_delete"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="删除" />
+        android:layout_height="match_parent"
+        android:layout_margin="3px"
+        android:background="@drawable/textview_border"
+        android:backgroundTint="#FF0000"
+        android:padding="6dp"
+        android:text="删除"
+        android:textColor="#FFFFFF" />
+
 </LinearLayout>
