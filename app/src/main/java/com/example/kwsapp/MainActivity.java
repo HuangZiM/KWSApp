@@ -187,7 +187,6 @@ public class MainActivity extends AppCompatActivity {
                     }
                 }else {
                     CustomCommonUtils.showCustomToast(context,"没有模型，请去训练一个!");
-
                 }
             }
         });

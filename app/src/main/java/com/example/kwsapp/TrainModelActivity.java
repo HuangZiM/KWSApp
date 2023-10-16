@@ -81,8 +81,8 @@ public class TrainModelActivity extends AppCompatActivity {
     private static String TRAIN_DIR_NAME = "trainDatasets";
     private static String OTHER_KW_FEATURE_FILE = "otherKeyword_feature.bin";
 
-    private static List<Entry> lossEntries = new ArrayList<>();
-    private static List<Entry> accEntries = new ArrayList<>();
+    private static List<Entry> lossEntries;
+    private static List<Entry> accEntries;
     private static Map<String, float[]> history;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -283,7 +283,7 @@ public class TrainModelActivity extends AppCompatActivity {
                         history = start_trainModel_bin(epochs, batchSize);
 
                         // 画图
-                        plotLineCharts(TrainModelActivity.history);
+                        plotLineCharts(history);
 
                         runOnUiThread(new Runnable() {
                             @Override
@@ -304,6 +304,8 @@ public class TrainModelActivity extends AppCompatActivity {
     private static void plotLineCharts(Map<String,float[]> history){
         float[] losses = history.get("loss");
         float[] accs = history.get("acc");
+        lossEntries = new ArrayList<>();
+        accEntries = new ArrayList<>();
         for (int i = 0; i < losses.length; i++) {
             lossEntries.add(new Entry(i, losses[i]));
             accEntries.add(new Entry(i, accs[i]));
