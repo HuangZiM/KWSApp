@@ -1,6 +1,5 @@
 package com.example.kwsapp.model;
 
-import static com.example.kwsapp.model.BaseModel.loadModelFile;
 
 import android.app.Activity;
 import android.content.Context;
@@ -8,7 +7,6 @@ import android.util.Log;
 import android.widget.TextView;
 
 import com.example.kwsapp.R;
-import com.example.kwsapp.utils.CustomCommonUtils;
 import com.example.kwsapp.utils.audioUtils.CustomAudioRecord;
 
 import org.tensorflow.lite.Interpreter;
@@ -59,16 +57,20 @@ public class EnableTrainModel{
     public static EnableTrainModel create(Context context, String modelFile){
         return new EnableTrainModel(context,modelFile);
     }
-    public void train(String[] inputFiles,float[] inputLabels,int epochsint,int batchSize){
+    public Map<String, float[]> train(String[] inputFiles, float[] inputLabels, int epochsint, int batchSize){
         showTrainResultView = ((Activity)context).findViewById(R.id.show_train_result);
+        // init parameter
+        int NUM_EPOCHS = epochsint;
+        int BATCH_SIZE = batchSize;
+        int NUM_TRAININGS = inputLabels.length;
+        int TOTAL_SIMPLE = 40000;
+        int NUM_BATCHES = NUM_TRAININGS / BATCH_SIZE;
+        Log.e("check", "total_num: "+NUM_TRAININGS);
+        // 保存训练参数
+        float[] losses = new float[NUM_EPOCHS];
+        float[] acces = new float[NUM_EPOCHS];
+
         try (Interpreter interpreter = new Interpreter(BaseModel.loadModelFile(context, MODEL_FILE))){
-            // init parameter
-            int NUM_EPOCHS = epochsint;
-            int BATCH_SIZE = batchSize;
-            int NUM_TRAININGS = inputLabels.length;
-            int TOTAL_SIMPLE = 40000;
-            int NUM_BATCHES = NUM_TRAININGS / BATCH_SIZE;
-            Log.e("check", "total_num: "+NUM_TRAININGS);
 
             // To do audio read
             List<FloatBuffer> trainAudioBatches = new ArrayList<>(NUM_BATCHES+1);
@@ -116,8 +118,6 @@ public class EnableTrainModel{
             inputLabels = null;
 
             // To do train model
-            float[] losses = new float[NUM_EPOCHS];
-            float[] acces = new float[NUM_EPOCHS];
             for (int epoch = 0; epoch < NUM_EPOCHS; ++epoch) {
                 FloatBuffer loss = null;
                 FloatBuffer acc = null;
@@ -157,10 +157,11 @@ public class EnableTrainModel{
 
                     interpreter.runSignature(inputs, outputs, "train");
 
-                    if (batchIdx == NUM_BATCHES - 1) {
+                    if (batchIdx == NUM_BATCHES) {
                         losses[epoch] = loss.get(0);
                         acces[epoch] = acc.get(0);
                     };
+
 
                 }
                 if (((epoch + 1) % 10 == 0)||(epoch == NUM_EPOCHS)) {
@@ -176,19 +177,28 @@ public class EnableTrainModel{
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+        Map<String, float[]> result = new HashMap<>();
+        result.put("loss",losses);
+        result.put("acc",acces);
+        return result;
     }
 
-    public void train(float[][] inputAudioFloat,float[][] inputLabels,int epochsint,int batchSize){
+    public Map<String, float[]> train(float[][] inputAudioFloat, float[][] inputLabels, int epochsint, int batchSize){
         showTrainResultView = ((Activity)context).findViewById(R.id.show_train_result);
         SimpleDateFormat dateFormat = new SimpleDateFormat("HH:mm:ss:SSS");
+        // init parameter
+        int NUM_EPOCHS = epochsint;
+        int BATCH_SIZE = batchSize;
+        int NUM_TRAININGS = inputLabels.length;
+        int TOTAL_CNT = INPUT_CNT;
+        int NUM_BATCHES = NUM_TRAININGS / BATCH_SIZE;
+        Log.e("check", "total_num: " + NUM_TRAININGS);
+
+        // 保存训练参数
+        float[] losses = new float[NUM_EPOCHS];
+        float[] acces = new float[NUM_EPOCHS];
         try (Interpreter interpreter = new Interpreter(BaseModel.loadModelFile(context, MODEL_FILE))){
-            // init parameter
-            int NUM_EPOCHS = epochsint;
-            int BATCH_SIZE = batchSize;
-            int NUM_TRAININGS = inputLabels.length;
-            int TOTAL_CNT = INPUT_CNT;
-            int NUM_BATCHES = NUM_TRAININGS / BATCH_SIZE;
-            Log.e("check", "total_num: " + NUM_TRAININGS);
+
 
             // To do audio read
             List<FloatBuffer> trainAudioBatches = new ArrayList<>(NUM_BATCHES+1);
@@ -234,8 +244,6 @@ public class EnableTrainModel{
             inputLabels = null;
 
             // To do train model
-            float[] losses = new float[NUM_EPOCHS];
-            float[] acces = new float[NUM_EPOCHS];
             for (int epoch = 0; epoch < NUM_EPOCHS; ++epoch) {
                 FloatBuffer loss = null;
                 FloatBuffer acc = null;
@@ -275,7 +283,7 @@ public class EnableTrainModel{
 
                     interpreter.runSignature(inputs, outputs, "train");
 
-                    if (batchIdx == NUM_BATCHES - 1) {
+                    if (batchIdx == NUM_BATCHES) {
                         losses[epoch] = loss.get(0);
                         acces[epoch] = acc.get(0);
                     };
@@ -295,6 +303,10 @@ public class EnableTrainModel{
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+        Map<String, float[]> result = new HashMap<>();
+        result.put("loss",losses);
+        result.put("acc",acces);
+        return result;
     }
 
     /**

@@ -27,6 +27,13 @@ import com.example.kwsapp.model.EnableTrainModel;
 import com.example.kwsapp.utils.CustomCommonUtils;
 import com.example.kwsapp.utils.CustomLabelCode;
 import com.example.kwsapp.utils.audioUtils.CustomAudioRecord;
+import com.github.mikephil.charting.charts.LineChart;
+import com.github.mikephil.charting.components.Legend;
+import com.github.mikephil.charting.components.XAxis;
+import com.github.mikephil.charting.components.YAxis;
+import com.github.mikephil.charting.data.Entry;
+import com.github.mikephil.charting.data.LineData;
+import com.github.mikephil.charting.data.LineDataSet;
 
 import java.io.File;
 import java.io.IOException;
@@ -51,6 +58,7 @@ public class TrainModelActivity extends AppCompatActivity {
     private static TextView showFlieSelectView;
     private static TextView showTrainResultView;
     private static TextView showResultView;
+    private static LineChart lineChart;
     private static EditText editEpochs;
     private static Spinner sprSelectModel;
     private static String MODEL_FILE = "baseModel.tflite";
@@ -73,6 +81,9 @@ public class TrainModelActivity extends AppCompatActivity {
     private static String TRAIN_DIR_NAME = "trainDatasets";
     private static String OTHER_KW_FEATURE_FILE = "otherKeyword_feature.bin";
 
+    private static List<Entry> lossEntries = new ArrayList<>();
+    private static List<Entry> accEntries = new ArrayList<>();
+    private static Map<String, float[]> history;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -94,6 +105,7 @@ public class TrainModelActivity extends AppCompatActivity {
         btnStartTrain = findViewById(R.id.start_train_model);
         showFlieSelectView = findViewById(R.id.show_filelist);
         keywordView = findViewById(R.id.show_keyword);
+        lineChart = findViewById(R.id.line_chart);
 
         btnCollectSimple.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -209,7 +221,6 @@ public class TrainModelActivity extends AppCompatActivity {
                         start_trainModel_file();
                         // 将标签写入文件
 
-
                         runOnUiThread(new Runnable() {
                             @Override
                             public void run() {
@@ -241,7 +252,7 @@ public class TrainModelActivity extends AppCompatActivity {
 //                           Log.e("check",String.valueOf(audiolabels[3]));
 
         // 模型训练
-        embedingModel.train(audioFiles, audiolabels, 100, 64);
+        history = embedingModel.train(audioFiles, audiolabels, 100, 64);
 
         // 保存权重
         File outputFile = new File(context.getExternalFilesDir("modelCKPT"),
@@ -269,7 +280,10 @@ public class TrainModelActivity extends AppCompatActivity {
                 new Thread(new Runnable() {
                     @Override
                     public void run() {
-                        start_trainModel_bin(epochs,batchSize);
+                        history = start_trainModel_bin(epochs, batchSize);
+
+                        // 画图
+                        plotLineCharts(TrainModelActivity.history);
 
                         runOnUiThread(new Runnable() {
                             @Override
@@ -286,7 +300,54 @@ public class TrainModelActivity extends AppCompatActivity {
         }
 
     }
-    public static void start_trainModel_bin(int epochs,int batchSize){
+
+    private static void plotLineCharts(Map<String,float[]> history){
+        float[] losses = history.get("loss");
+        float[] accs = history.get("acc");
+        for (int i = 0; i < losses.length; i++) {
+            lossEntries.add(new Entry(i, losses[i]));
+            accEntries.add(new Entry(i, accs[i]));
+        }
+        LineDataSet lossDataSet = new LineDataSet(lossEntries, "Loss");
+        lossDataSet.setColor(Color.RED);
+        lossDataSet.setDrawCircles(false);
+        lossDataSet.setDrawCircleHole(false);
+        lossDataSet.setLineWidth(2f);
+        lossDataSet.setAxisDependency(YAxis.AxisDependency.LEFT);
+
+        LineDataSet accDataSet = new LineDataSet(accEntries, "Acc");
+        accDataSet.setColor(Color.BLUE);
+        accDataSet.setDrawCircles(false);
+        accDataSet.setDrawCircleHole(false);
+        accDataSet.setLineWidth(2f);
+        accDataSet.setAxisDependency(YAxis.AxisDependency.RIGHT);
+
+        LineData lineData = new LineData(lossDataSet, accDataSet);
+
+        lineChart.setData(lineData);
+        lineChart.invalidate();
+
+        Legend legend = lineChart.getLegend();
+        legend.setVerticalAlignment(Legend.LegendVerticalAlignment.TOP);
+        legend.setHorizontalAlignment(Legend.LegendHorizontalAlignment.CENTER);
+        legend.setOrientation(Legend.LegendOrientation.HORIZONTAL);
+        legend.setDrawInside(false);
+        legend.setXEntrySpace(7f);
+        legend.setYEntrySpace(0f);
+        legend.setYOffset(10f);
+
+        YAxis leftYAxis = lineChart.getAxisLeft();
+        YAxis rightYAxis = lineChart.getAxisRight();
+        leftYAxis.setAxisMinimum(-0.1f);
+        rightYAxis.setAxisMinimum(-0.1f);
+        leftYAxis.setAxisMaximum(1.1f);
+        rightYAxis.setAxisMaximum(1.1f);
+
+        XAxis xAxis = lineChart.getXAxis();
+        xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
+    }
+
+    public static Map<String, float[]> start_trainModel_bin(int epochs, int batchSize){
         embedingModel = EnableTrainModel.create(context, ENABLE_MODEL_FILE);
         String[] indexToLabel = getIndexToLabel(KEYWORD);
         Log.e("check", String.valueOf(indexToLabel.length));
@@ -298,7 +359,7 @@ public class TrainModelActivity extends AppCompatActivity {
         Log.e("check", "labels 1: " + audiosLabels[0] + "\nlabels : " + audiosLabels[1]);
 
         // 模型训练
-        embedingModel.train(audiosFeatures, audiosLabels, epochs, batchSize);
+        Map<String, float[]> historyResult = embedingModel.train(audiosFeatures, audiosLabels, epochs, batchSize);
 
         // 保存权重
         File outputFile = new File(context.getExternalFilesDir("modelCKPT"),
@@ -315,6 +376,8 @@ public class TrainModelActivity extends AppCompatActivity {
         CustomCommonUtils.writeStringArrayToFile(indexToLabel,labelOutputFile);
         // 训练完成
         isTraining = false;
+
+        return historyResult;
     }
 
     public static void deleteFolder(File folder) {

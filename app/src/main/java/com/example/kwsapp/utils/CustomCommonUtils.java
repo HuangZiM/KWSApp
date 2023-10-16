@@ -2,13 +2,9 @@ package com.example.kwsapp.utils;
 
 import static android.content.Context.WINDOW_SERVICE;
 
-import android.app.AlertDialog;
 import android.content.Context;
-import android.content.res.AssetFileDescriptor;
 import android.graphics.Point;
 import android.os.Build;
-import android.os.Handler;
-import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -18,21 +14,12 @@ import android.widget.Toast;
 
 import com.example.kwsapp.R;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
-import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
-import java.nio.MappedByteBuffer;
-import java.nio.channels.FileChannel;
-import java.util.ArrayList;
-import java.util.Random;
 import java.util.stream.IntStream;
 public class CustomCommonUtils {
     /**

@@ -186,4 +186,17 @@
         app:layout_constraintStart_toEndOf="@+id/fixed_show_epoch"
         app:layout_constraintTop_toBottomOf="@+id/select_train_Model" />
 
+    <com.github.mikephil.charting.charts.LineChart
+        android:id="@+id/line_chart"
+        android:layout_width="330dp"
+        android:layout_height="230dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.493"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/show_train_result"
+        app:layout_constraintVertical_bias="0.35">
+
+    </com.github.mikephil.charting.charts.LineChart>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

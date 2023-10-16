@@ -3,7 +3,6 @@ package com.example.kwsapp.model;
 import android.content.Context;
 import android.content.res.AssetFileDescriptor;
 
-import com.example.kwsapp.utils.CustomCommonUtils;
 
 import org.tensorflow.lite.Interpreter;
 import org.tensorflow.lite.support.audio.TensorAudio;

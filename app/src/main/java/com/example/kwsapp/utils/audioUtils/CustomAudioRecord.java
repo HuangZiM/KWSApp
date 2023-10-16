@@ -1,20 +1,15 @@
 package com.example.kwsapp.utils.audioUtils;
 
-import static androidx.constraintlayout.helper.widget.MotionEffect.TAG;
-
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.graphics.Color;
 import android.media.AudioFormat;
 import android.media.AudioManager;
 import android.media.AudioRecord;
 import android.media.AudioTrack;
 import android.media.MediaPlayer;
 import android.media.MediaRecorder;
-import android.os.Environment;
 import android.util.Log;
 
-import com.example.kwsapp.utils.CustomCommonUtils;
 import com.example.kwsapp.utils.PcmToWavUtil;
 
 import java.io.BufferedInputStream;
@@ -29,8 +24,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.Random;
 
 public class CustomAudioRecord {
