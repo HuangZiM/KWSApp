@@ -123,6 +123,5 @@ public class AudioLvAdapter extends BaseAdapter {
         private TextView tvContext;
         private TextView btnDelete;
         private TextView btnPlay;
-
     }
 }

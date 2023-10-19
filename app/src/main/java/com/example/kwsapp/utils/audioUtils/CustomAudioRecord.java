@@ -2,13 +2,17 @@ package com.example.kwsapp.utils.audioUtils;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.res.AssetFileDescriptor;
 import android.media.AudioFormat;
 import android.media.AudioManager;
 import android.media.AudioRecord;
 import android.media.AudioTrack;
 import android.media.MediaPlayer;
 import android.media.MediaRecorder;
+import android.os.Build;
 import android.util.Log;
+
+import androidx.annotation.RequiresApi;
 
 import com.example.kwsapp.utils.PcmToWavUtil;
 
@@ -27,35 +31,21 @@ import java.nio.ByteOrder;
 import java.util.Random;
 
 public class CustomAudioRecord {
-    private static int SAMPLE_RATE_INHZ = 16000;
+    private int SAMPLE_RATE_INHZ = 16000;
     private int IN_CHANNEL_CONFIG = AudioFormat.CHANNEL_IN_MONO;
-    private int OUT_CHANNEL_CONFIG = AudioFormat.CHANNEL_OUT_MONO;
-    private int AUDIO_FORMAT = AudioFormat.ENCODING_PCM_16BIT;
-    private static AudioRecord audioRecord;
-    private static Context context;
-    private static boolean isRecording = false;
-    private static int bufferSize;
-    private static File pcmFile;
-    private static File wavFile;
-
-    public int getSampleRateInhz() {
-        return SAMPLE_RATE_INHZ;
-    }
-
-    public static void setSampleRateInhz(int sampleRateInhz) {
-        SAMPLE_RATE_INHZ = sampleRateInhz;
-    }
-
+    private static int OUT_CHANNEL_CONFIG = AudioFormat.CHANNEL_OUT_MONO;
+    private static int AUDIO_FORMAT = AudioFormat.ENCODING_PCM_16BIT;
+    private AudioRecord audioRecord;
+    private Context context;
+    private boolean isRecording = false;
+    private int bufferSize;
+    private Thread recordingThread;
     public boolean isRecording() {
         return isRecording;
     }
 
     public void setRecording(boolean recording) {
         isRecording = recording;
-    }
-
-    public static AudioRecord getAudioRecord() {
-        return audioRecord;
     }
 
     @SuppressLint("MissingPermission")
@@ -76,9 +66,7 @@ public class CustomAudioRecord {
     }
 
 
-    public void startRecording(){
-        audioRecord.startRecording();
-    }
+
 
     public void startRecord(float durationSeconds, String outWavFile) {
         bufferSize = (int) (durationSeconds * SAMPLE_RATE_INHZ);
@@ -97,6 +85,7 @@ public class CustomAudioRecord {
     }
 
     public void audioRecord(float durationSeconds, String outWavFile) throws IOException {
+        audioRecord.startRecording();
         Log.e("check","------------"+outWavFile);
 
         File pcmFile = new File(context.getExternalFilesDir("audioFile"), "tmp_record.pcm");
@@ -119,7 +108,7 @@ public class CustomAudioRecord {
             }
             long currentTime = System.currentTimeMillis();
             if (currentTime - startTime >= recordDurationMs) {
-                stop();
+                stopRecording();
                 break;
             }
         }
@@ -129,12 +118,14 @@ public class CustomAudioRecord {
         convertWavFile(pcmFile.getAbsolutePath(),outWavFile,false);
     }
 
-    public static void stop() {
-        isRecording = false;
-        if (audioRecord != null) {
-        audioRecord.stop();
-        audioRecord.release();
+
+    public void stopRecording() {
+        isRecording=false;
+        if (audioRecord!=null) {
+            audioRecord.stop();
+            audioRecord.release();
         }
+        audioRecord=null;
     }
 
     static void convertWavFile(String inputFile,String outputFile,boolean deleteOrg){
@@ -150,9 +141,23 @@ public class CustomAudioRecord {
         mediaPlayer.start();
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.N)
+    public static void playStream(AssetFileDescriptor assetFileDescriptor) throws IOException{
+        MediaPlayer mediaPlayer = new MediaPlayer();
+        mediaPlayer.setDataSource(assetFileDescriptor);
+        mediaPlayer.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+            @Override
+            public void onCompletion(MediaPlayer mp) {
+                // release the MediaPlayer object after playback is complete
+                mp.release();
+            }
+        });
+        mediaPlayer.prepare();
+        mediaPlayer.start();
+    }
 
     // 播放PCM
-    public void playPcm(String pcmFilePath) throws IOException{
+    public static void playPcm(String pcmFilePath) throws IOException{
         File pcmFile = new File(pcmFilePath);
         int simpleRate = 16000;
         // 读 pcm 文件

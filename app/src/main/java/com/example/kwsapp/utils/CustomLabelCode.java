@@ -6,9 +6,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class CustomLabelCode {
-    private static String[] indexToLabel;
-    private static Map<String, Float> labelToIndex;
-    private static int classNum;
+    private String[] indexToLabel;
+    private Map<String, Float> labelToIndex;
+    private int classNum;
     public CustomLabelCode(String[] indexToLabel){
         init(indexToLabel);
     }
@@ -23,11 +23,11 @@ public class CustomLabelCode {
     public void init(String[] mIndexToLabel){
         indexToLabel = mIndexToLabel;
         classNum = indexToLabel.length;
-        labelToIndex = _labelToIndex();
+        labelToIndex = labelToIndex();
     }
 
 
-    public static Map<String, Float> _labelToIndex(){
+    public Map<String, Float> labelToIndex(){
         if (indexToLabel==null){
             throw new RuntimeException("indexTolabel is null");
         }
@@ -42,7 +42,7 @@ public class CustomLabelCode {
     public ArrayList<Float> convertDigitCodeArr(ArrayList<String> labelArr){
         ArrayList digitCode = new ArrayList<Float>(labelArr.size());
         if (labelToIndex==null){
-            labelToIndex = _labelToIndex();
+            labelToIndex = labelToIndex();
         }
         for (String label : labelArr) {
             digitCode.add(labelToIndex.get(label));
@@ -56,7 +56,7 @@ public class CustomLabelCode {
     public float[] convertDigitCode(String[] labelArr){
         float[] digitCode = new float[labelArr.length];
         if (labelToIndex==null){
-            labelToIndex = _labelToIndex();
+            labelToIndex = labelToIndex();
         }
         for (int i = 0; i < labelArr.length; i++) {
             digitCode[i]= labelToIndex.get(labelArr[i]);
@@ -70,7 +70,7 @@ public class CustomLabelCode {
     public float[][] convertDigitCode2D(String[] labelArr){
         float[][] digitCode = new float[labelArr.length][1];
         if (labelToIndex==null){
-            labelToIndex = _labelToIndex();
+            labelToIndex = labelToIndex();
         }
         for (int i = 0; i < labelArr.length; i++) {
             digitCode[i][0] =labelToIndex.get(labelArr[i]);

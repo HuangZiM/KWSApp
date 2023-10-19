@@ -12,6 +12,7 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.kwsapp.adapter.AudioLvAdapter;
+import com.example.kwsapp.utils.CustomCommonUtils;
 import com.example.kwsapp.utils.audioUtils.CustomAudioRecord;
 
 import java.io.File;
@@ -81,13 +82,14 @@ public class AudioCollectActivity extends AppCompatActivity {
                     String outWavFile = new File(wavDir,fileName+".wav").getAbsolutePath();
 
                     if (customAudioRecord.isRecording()){
-                        customAudioRecord.stop();
-                        customAudioRecord=null;
-                        btnStartRecord.setText("录制音频");
-                        btnStartRecord.setBackgroundColor(Color.rgb(103,80,164));
+//                        customAudioRecord.setRecording(false);
+//                        customAudioRecord.stopRecording();
+//                        customAudioRecord=null;
+//                        btnStartRecord.setText("录制音频");
+//                        btnStartRecord.setBackgroundColor(Color.rgb(103,80,164));
+                        CustomCommonUtils.showCustomToast(context,"正在录制中，请稍后!");
                     }else {
                         float durationSeconds = 2.5f;
-                        customAudioRecord.startRecording();
                         customAudioRecord.setRecording(true);
                         btnStartRecord.setText("停止录制");
                         btnStartRecord.setBackgroundColor(Color.rgb(255,10,10));

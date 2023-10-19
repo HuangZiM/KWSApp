@@ -25,15 +25,15 @@ import java.util.Map;
 
 public class EnableTrainModel{
 
-    private static Interpreter interpreter;
-    private static String MODEL_FILE;
-    private static Context context;
-    static TextView showTrainResultView;
-    private static String text="";
-    private static Activity activity;
-    private static int INPUT_CNT = 128;
+    private Interpreter interpreter;
+    private String MODEL_FILE;
+    private Context context;
+    private TextView showTrainResultView;
+    private String text="";
+    private Activity activity;
+    private int INPUT_CNT = 128;
 
-    private static int OUT_CNT = 3;
+    private int OUT_CNT = 3;
 
 
     public EnableTrainModel(Context appContext, String modelFile){
@@ -70,8 +70,8 @@ public class EnableTrainModel{
         float[] losses = new float[NUM_EPOCHS];
         float[] acces = new float[NUM_EPOCHS];
 
-        try (Interpreter interpreter = new Interpreter(BaseModel.loadModelFile(context, MODEL_FILE))){
-
+        try {
+            interpreter = new Interpreter(BaseModel.loadModelFile(context, MODEL_FILE));
             // To do audio read
             List<FloatBuffer> trainAudioBatches = new ArrayList<>(NUM_BATCHES+1);
             List<FloatBuffer> trainLabelBatches = new ArrayList<>(NUM_BATCHES+1);
@@ -197,12 +197,12 @@ public class EnableTrainModel{
         // 保存训练参数
         float[] losses = new float[NUM_EPOCHS];
         float[] acces = new float[NUM_EPOCHS];
-        try (Interpreter interpreter = new Interpreter(BaseModel.loadModelFile(context, MODEL_FILE))){
 
-
+        try {
+            interpreter = new Interpreter(BaseModel.loadModelFile(context, MODEL_FILE));
             // To do audio read
-            List<FloatBuffer> trainAudioBatches = new ArrayList<>(NUM_BATCHES+1);
-            List<FloatBuffer> trainLabelBatches = new ArrayList<>(NUM_BATCHES+1);
+            List<FloatBuffer> trainAudioBatches = new ArrayList<>();
+            List<FloatBuffer> trainLabelBatches = new ArrayList<>();
             if (NUM_BATCHES>0){
                 for (int i = 0; i < NUM_BATCHES; ++i) {
                     FloatBuffer trainAudios = ByteBuffer.allocateDirect(BATCH_SIZE * TOTAL_CNT * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
@@ -236,12 +236,10 @@ public class EnableTrainModel{
                     // 标签
                     residueLabels.put(inputLabels[i]);
                 }
+                trainAudioBatches.add((FloatBuffer) residueAudios.rewind());
+                trainLabelBatches.add((FloatBuffer) residueLabels.rewind());
             }
-            trainAudioBatches.add((FloatBuffer) residueAudios.rewind());
-            trainLabelBatches.add((FloatBuffer) residueLabels.rewind());
 
-            inputAudioFloat = null;
-            inputLabels = null;
 
             // To do train model
             for (int epoch = 0; epoch < NUM_EPOCHS; ++epoch) {
@@ -326,7 +324,7 @@ public class EnableTrainModel{
      * 关闭模型
      */
     public void close(){
-        if (interpreter!=null) {
+        if (interpreter != null) {
             interpreter.close();
             interpreter=null;
         }
@@ -345,7 +343,7 @@ public class EnableTrainModel{
     /**
      * 安卓训练的模型，初始化并加载权重
      */
-    public EnableTrainModel initModelAndWeights(Context context,String MODEL_FILE,File ckptFile){
+    public static EnableTrainModel initModelAndWeights(Context context,String MODEL_FILE,File ckptFile){
         EnableTrainModel enableTrainModel = new EnableTrainModel(context, MODEL_FILE);
         enableTrainModel.loadWeights(ckptFile);
         return enableTrainModel;
@@ -380,35 +378,35 @@ public class EnableTrainModel{
     /**
      * 初始化的权重模型后的预测，官网的例子
      */
-    private void infer(Interpreter tflite){
-            // Restore the weights from the checkpoint file.
-
-        int NUM_TESTS = 10;
-        FloatBuffer testImages = ByteBuffer.allocateDirect(NUM_TESTS * 28 * 28*4).order(ByteOrder.nativeOrder()).asFloatBuffer();
-        FloatBuffer output = ByteBuffer.allocateDirect(NUM_TESTS * 10*4).order(ByteOrder.nativeOrder()).asFloatBuffer();
-
-        // Fill the test data.
-
-        // Run the inference.
-        Map<String, Object> inputs = new HashMap<>();
-        inputs.put("x", testImages.rewind());
-        Map<String, Object> outputs = new HashMap<>();
-        outputs.put("output", output);
-        interpreter.runSignature(inputs, outputs, "infer");
-        output.rewind();
-
-        // Process the result to get the final category values.
-        int[] testLabels = new int[NUM_TESTS];
-        for (int i = 0; i < NUM_TESTS; ++i) {
-            int index = 0;
-            for (int j = 1; j < 10; ++j) {
-                if (output.get(i * 10 + index) < output.get(i * 10 + j)) {
-                    index = testLabels[j];
-                }
-            }
-            testLabels[i] = index;
-        }
-    }
+//    public void infer(Interpreter tflite){
+//            // Restore the weights from the checkpoint file.
+//
+//        int NUM_TESTS = 10;
+//        FloatBuffer testImages = ByteBuffer.allocateDirect(NUM_TESTS * 28 * 28*4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+//        FloatBuffer output = ByteBuffer.allocateDirect(NUM_TESTS * 10*4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+//
+//        // Fill the test data.
+//
+//        // Run the inference.
+//        Map<String, Object> inputs = new HashMap<>();
+//        inputs.put("x", testImages.rewind());
+//        Map<String, Object> outputs = new HashMap<>();
+//        outputs.put("output", output);
+//        interpreter.runSignature(inputs, outputs, "infer");
+//        output.rewind();
+//
+//        // Process the result to get the final category values.
+//        int[] testLabels = new int[NUM_TESTS];
+//        for (int i = 0; i < NUM_TESTS; ++i) {
+//            int index = 0;
+//            for (int j = 1; j < 10; ++j) {
+//                if (output.get(i * 10 + index) < output.get(i * 10 + j)) {
+//                    index = testLabels[j];
+//                }
+//            }
+//            testLabels[i] = index;
+//        }
+//    }
 
 
     public float[] infer(float[][] inputFloatsData){
@@ -422,7 +420,7 @@ public class EnableTrainModel{
         Map<String, Object> inputs = new HashMap<>();
         inputs.put("x", preAudios.rewind());
         Map<String, Object> outputs = new HashMap<>();
-        outputs.put("output", preOutputs);
+        outputs.put("output", preOutputs);  // 还有个logits ,output
         interpreter.runSignature(inputs, outputs, "infer");
         preOutputs.rewind();
 

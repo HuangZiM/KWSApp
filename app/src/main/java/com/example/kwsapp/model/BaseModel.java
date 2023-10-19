@@ -18,29 +18,29 @@ import java.util.List;
 
 public class BaseModel {
 
-    private static String MODEL_FILE;
-    private static Context context;
-    private static Interpreter tflite;
-    private static int class_num=128;
+    private String MODEL_FILE;
+    private Context context;
+    private Interpreter tflite;
+    private int class_num=128;
 
-    public static String getModelFile() {
+    public String getModelFile() {
         return MODEL_FILE;
     }
 
-    public static Interpreter getTflite() {
+    public Interpreter getTflite() {
         return tflite;
     }
 
-    public BaseModel(Context appContext, String model,int class_num){
-        this.context = appContext;
-        this.MODEL_FILE = model;
-        this.class_num = class_num;
-        this.tflite = initModel(context,model);
+    public BaseModel(Context appContext, String model,int classNum){
+        context = appContext;
+        MODEL_FILE = model;
+        class_num = classNum;
+        tflite = initModel(context,model);
     }
     public BaseModel(Context appContext, String model){
-        this.context = appContext;
-        this.MODEL_FILE = model;
-        this.tflite = initModel(context,model);
+        context = appContext;
+        MODEL_FILE = model;
+        tflite = initModel(context,model);
     }
 
     /**
@@ -77,24 +77,29 @@ public class BaseModel {
         return outputData;
     }
 
-
-    /**
-     * 官网的方法，自己的音频模型用不了
-     */
-    public static String registerAudioClassifierInference(Context context,float[] inputData) throws IOException {
-
-//        TensorBuffer inputBuffer = TensorBuffer.createFixedSize(new int[]{1, inputData.length}, DataType.FLOAT32);
-//        inputBuffer.loadArray(inputData);
-
-        AudioClassifier audioClassifier = AudioClassifier.createFromFile(context, MODEL_FILE);
-        TensorAudio inputTensorAudio = audioClassifier.createInputTensorAudio();
-        inputTensorAudio.load(inputData);
-        List<Classifications> output = audioClassifier.classify(inputTensorAudio);
-        Classifications classifications = output.get(0);
-        List<Category> categories = classifications.getCategories();
-        Category category = categories.get(0);
-        String label = category.getLabel();
-        float score = category.getScore();
-        return label+" : "+score;
+    public void close(){
+        if (tflite!=null){
+            tflite.close();
+        }
     }
+
+//    /**
+//     * 官网的方法，自己的音频模型用不了
+//     */
+//    public String registerAudioClassifierInference(Context context,float[] inputData) throws IOException {
+//
+////        TensorBuffer inputBuffer = TensorBuffer.createFixedSize(new int[]{1, inputData.length}, DataType.FLOAT32);
+////        inputBuffer.loadArray(inputData);
+//
+//        AudioClassifier audioClassifier = AudioClassifier.createFromFile(context, MODEL_FILE);
+//        TensorAudio inputTensorAudio = audioClassifier.createInputTensorAudio();
+//        inputTensorAudio.load(inputData);
+//        List<Classifications> output = audioClassifier.classify(inputTensorAudio);
+//        Classifications classifications = output.get(0);
+//        List<Category> categories = classifications.getCategories();
+//        Category category = categories.get(0);
+//        String label = category.getLabel();
+//        float score = category.getScore();
+//        return label+" : "+score;
+//    }
 }

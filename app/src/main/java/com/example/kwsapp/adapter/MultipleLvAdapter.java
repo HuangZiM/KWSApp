@@ -30,8 +30,6 @@ public class MultipleLvAdapter extends BaseAdapter {
         this.audioPathList = listPath;
     }
 
-
-
     @Override
     public int getCount() {
         return audioPathList.length;
@@ -65,7 +63,6 @@ public class MultipleLvAdapter extends BaseAdapter {
             viewHolder = (ViewHolder) convertView.getTag();
         }
 
-//        TextView tv = convertView.findViewById(R.id.tv_content);
         viewHolder.tv_context.setText(audioPathList[position]);
         if (listView.isItemChecked(position)){
             viewHolder.iv_ischeck.setImageResource(R.drawable.alert_dark_frame);

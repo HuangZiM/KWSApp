@@ -5,10 +5,12 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.AssetFileDescriptor;
 import android.graphics.Color;
 import android.media.AudioFormat;
 import android.media.AudioRecord;
 import android.media.MediaRecorder;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -17,6 +19,7 @@ import android.widget.Button;
 import android.widget.Spinner;
 import android.widget.TextView;
 
+import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -32,6 +35,8 @@ import org.tensorflow.lite.support.label.Category;
 import org.tensorflow.lite.support.tensorbuffer.TensorBuffer;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -135,6 +140,7 @@ public class MainActivity extends AppCompatActivity {
                 ENABLE_TRAIN_MODEL_NAME = modelName+".tflite";
                 File CKPTFile = new File(trainedModelDir, SELECTED_MODEL_CKPT);
                 Log.e("check","modelName -----> "+ENABLE_TRAIN_MODEL_NAME);
+                Log.e("check","model abs path -----> "+CKPTFile.getAbsolutePath());
                 combinationModel = new CombinationModel(context, BASE_MODEL_NAME, ENABLE_TRAIN_MODEL_NAME, CKPTFile);
                 Log.e("check","模型已经加载完成");
 
@@ -191,26 +197,19 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        btnContinueRecord.setText("播放");
+        btnContinueRecord.setText("测试");
         btnContinueRecord.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-//                CustomCommonUtils.showCustomToast(context,"没有东西播放咯，嘿嘿嘿!!!");
-                File[] listFiles = new File(getExternalFilesDir("audioFile"), "wavFile").listFiles();
-                String absolutePath = listFiles[0].getAbsolutePath();
-                Log.e("check","absolutePath ----->"+absolutePath);
-                float[] floats = CustomAudioRecord.readWavFile(absolutePath);
-                float[][] inputdata = new float[1][];
-                inputdata[0]=floats;
-                float[] infer = combinationModel.infer(inputdata);
-                Log.e("check","infer -----> "+infer[0]);
-                Log.e("check","infer -----> "+infer[1]);
-                Log.e("check","infer -----> "+infer[2]);
-//                try {
-//                    CustomAudioRecord.playWav(absolutePath);
-//                } catch (IOException e) {
-//                    throw new RuntimeException(e);
-//                }
+                CustomCommonUtils.showCustomToast(context,"没有东西播放咯，嘿嘿嘿!!!");
+//                File[] listFiles = new File(getExternalFilesDir("audioFile"), "wavFile").listFiles();
+//                String absolutePath = listFiles[10].getAbsolutePath();
+//                Log.e("check","absolutePath ----->"+absolutePath);
+//                float[] floats = CustomAudioRecord.readWavFile(absolutePath);
+//                float[][] inputdata = new float[1][];
+//                inputdata[0]=floats;
+//                float[] infer = combinationModel.infer(inputdata);
+//                Log.e("check","infer -----> 0: "+infer[0]+" 1: "+infer[1]+" 2: "+infer[2]);
             }
         });
     }
@@ -290,6 +289,7 @@ public class MainActivity extends AppCompatActivity {
             public void run() {
                 executor = new ScheduledThreadPoolExecutor(1);
                 executor.scheduleAtFixedRate(task, 0, 1500, TimeUnit.MILLISECONDS);
+
             }
         }).start();
 

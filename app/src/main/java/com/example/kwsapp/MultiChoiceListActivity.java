@@ -13,6 +13,7 @@ import android.widget.ListView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.kwsapp.adapter.MultipleLvAdapter;
+import com.example.kwsapp.utils.CustomCommonUtils;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -58,16 +59,20 @@ public class MultiChoiceListActivity extends AppCompatActivity {
             public void onClick(View v) {
                 ArrayList<String> dataList = new ArrayList<>();
                 long[] checkedItemIds = mlistview.getCheckedItemIds();
-                for (long checkedItemId : checkedItemIds) {
-                    String s = audioFileList[(int) checkedItemId];
-                    dataList.add(s);
+
+                if (checkedItemIds.length!=0){
+                    for (long checkedItemId : checkedItemIds) {
+                        String s = audioFileList[(int) checkedItemId];
+                        dataList.add(s);
+                    }
+                    Intent resultIntent = new Intent();
+                    Bundle bundle = new Bundle();
+                    bundle.putStringArrayList("data",dataList);
+                    resultIntent.putExtras(bundle);
+                    setResult(Activity.RESULT_OK,resultIntent);
+                    finish();
                 }
-                Intent resultIntent = new Intent();
-                Bundle bundle = new Bundle();
-                bundle.putStringArrayList("data",dataList);
-                resultIntent.putExtras(bundle);
-                setResult(Activity.RESULT_OK,resultIntent);
-                finish();
+                CustomCommonUtils.showCustomToast(context,"请至少选择5个音频!");
             }
         });
         btnCancel.setOnClickListener(new View.OnClickListener() {

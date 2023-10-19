@@ -6,17 +6,20 @@ import android.util.Log;
 import java.io.File;
 
 public class CombinationModel {
-    Context context;
-    BaseModel baseModel;
-    EnableTrainModel enableTrainModel;
-    int CLASS_NUM = 3;
+    private Context context;
+    private BaseModel baseModel;
+    private EnableTrainModel enableTrainModel;
+    private int CLASS_NUM = 3;
 
     public CombinationModel(Context appContext, String baseModelName, String enableTrainModelName, File ckptFile){
+        if (!ckptFile.exists()) {
+            throw new IllegalArgumentException("文件不存在");
+        }
         context = appContext;
         // 初始化基础模型模型
         baseModel = new BaseModel(context, baseModelName);
         // 创建已经训练的模型
-        enableTrainModel = EnableTrainModel.create(context, enableTrainModelName);
+        enableTrainModel = new EnableTrainModel(context, enableTrainModelName);
         // 装载权重
         enableTrainModel.loadWeights(ckptFile);
     }
@@ -38,5 +41,14 @@ public class CombinationModel {
         float[][] outputFeature = baseModel.infer(inputWavFloats);
         float[] infer = enableTrainModel.infer(outputFeature);
         return infer;
+    }
+
+    public void close(){
+        if (baseModel!=null){
+            baseModel.close();
+        }
+        if (enableTrainModel!=null){
+            enableTrainModel.close();
+        }
     }
 }

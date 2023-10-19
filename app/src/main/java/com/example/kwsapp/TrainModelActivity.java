@@ -142,7 +142,6 @@ public class TrainModelActivity extends AppCompatActivity {
 
         showResultView = findViewById(R.id.show_train_progress);
 
-//        Log.e("check","s1++++++++++++++++++:\n"+listenText);
         btnSelectFile.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -152,7 +151,6 @@ public class TrainModelActivity extends AppCompatActivity {
             }
         });
 
-//        modelFile = baseModelDir.list();
         try {
               modelFile = context.getAssets().list("model");
         } catch (IOException e) {
@@ -235,9 +233,12 @@ public class TrainModelActivity extends AppCompatActivity {
         }
     }
 
-
+    /**
+     * 训练模型 当训练数据是获取Wav文件的时候
+     * 用此方法
+     */
     public static void start_trainModel_file(){
-        embedingModel = EnableTrainModel.create(context, MODEL_FILE);
+        embedingModel = new EnableTrainModel(context, MODEL_FILE);
         String[] indexToLabel = getIndexToLabel(customKeyword);
         Log.e("check", String.valueOf(indexToLabel.length));
         Map<String, String[]> fileAbsPathAndLabel = getFileAbsPathAndLabel(indexToLabel);
@@ -267,6 +268,10 @@ public class TrainModelActivity extends AppCompatActivity {
         isTraining = false;
     }
 
+    /**
+     * 训练模型 当训练数据是获取二进制文件的时候
+     * 用此方法
+     */
     private void train_model_bin(){
         // 检验已选文件
         if (filterSelectFile(selectFileList)) {
@@ -280,6 +285,7 @@ public class TrainModelActivity extends AppCompatActivity {
                 new Thread(new Runnable() {
                     @Override
                     public void run() {
+                        // 训练数据并获取结果
                         history = start_trainModel_bin(epochs, batchSize);
 
                         // 画图
@@ -301,6 +307,9 @@ public class TrainModelActivity extends AppCompatActivity {
 
     }
 
+    /**
+     * 画分类后的图形
+     */
     private static void plotLineCharts(Map<String,float[]> history){
         float[] losses = history.get("loss");
         float[] accs = history.get("acc");
@@ -349,16 +358,23 @@ public class TrainModelActivity extends AppCompatActivity {
         xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
     }
 
+    /**
+     * 训练模型 当训练数据是二进制文件获取的时候
+     * 用此方法
+     */
     public static Map<String, float[]> start_trainModel_bin(int epochs, int batchSize){
-        embedingModel = EnableTrainModel.create(context, ENABLE_MODEL_FILE);
+        embedingModel = new EnableTrainModel(context, ENABLE_MODEL_FILE);
         String[] indexToLabel = getIndexToLabel(KEYWORD);
         Log.e("check", String.valueOf(indexToLabel.length));
 
         Map<String, float[][]> audioDataAndLabel = getAudioDataAndLabel(indexToLabel);
+
         float[][] audiosFeatures = audioDataAndLabel.get("audios_feature");
         float[][] audiosLabels = audioDataAndLabel.get("audios_labels");
-        Log.e("check", "files 1: " + audiosFeatures[0] + "\nfiles 2: " + audiosFeatures[1]);
-        Log.e("check", "labels 1: " + audiosLabels[0] + "\nlabels : " + audiosLabels[1]);
+        for (int i = 0; i < 25; i++) {
+            Log.e("check","floatsDataArray---label  -  :  "+ i +" : "+audiosFeatures[i][77]+" - "+audiosLabels[i][0]);
+        }
+
 
         // 模型训练
         Map<String, float[]> historyResult = embedingModel.train(audiosFeatures, audiosLabels, epochs, batchSize);
@@ -366,6 +382,7 @@ public class TrainModelActivity extends AppCompatActivity {
         // 保存权重
         File outputFile = new File(context.getExternalFilesDir("modelCKPT"),
                 KEYWORD +"_"+ ENABLE_MODEL_FILE.split("[.]")[0]+ ".ckpt");
+
         embedingModel.save(outputFile);
 
         // 关闭模型
@@ -398,6 +415,9 @@ public class TrainModelActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * 检验选择的文件
+     */
     private static boolean filterSelectFile(List<String> selectFileList){
         if (selectFileList==null){
             CustomCommonUtils.showCustomToast(context,"请选择唤醒文件!");
@@ -419,16 +439,7 @@ public class TrainModelActivity extends AppCompatActivity {
         }
         return true;
     }
-    private void test(){
-        String[] list = trainDir.list();
-        String absoluteLabelPath = new File(trainDir, list[2]).getAbsolutePath();
-        String[] wavList = new File(absoluteLabelPath).list();
-        String absolutePath = new File(absoluteLabelPath, "bg_2023.wav").getAbsoluteFile().getAbsolutePath();
 
-        Log.e("check","total: "+absolutePath);
-        float[] floats = CustomAudioRecord.readWavFile(absolutePath);
-        Log.e("check","total: "+floats.length);
-    }
     /**
      * 跳转页面选择文件后返回文件名
      */
@@ -438,13 +449,15 @@ public class TrainModelActivity extends AppCompatActivity {
         if(requestCode==0 && resultCode==Activity.RESULT_OK){
             Bundle bundle = data.getExtras();
             selectFileList = bundle.getStringArrayList("data");
-            StringBuffer stringBuffer = new StringBuffer();
-            for (String sf : selectFileList) {
-                stringBuffer.append(sf+"\n");
+            if (selectFileList.size()!=0) {
+                StringBuffer stringBuffer = new StringBuffer();
+                for (String sf : selectFileList) {
+                    stringBuffer.append(sf+"\n");
+                }
+                KEYWORD = selectFileList.get(0).split("[_]")[0];
+                showFlieSelectView.setText(stringBuffer);
+                keywordView.setText(KEYWORD);
             }
-            KEYWORD = selectFileList.get(0).split("[_]")[0];
-            showFlieSelectView.setText(stringBuffer);
-            keywordView.setText(KEYWORD);
         }
     }
 
@@ -486,7 +499,9 @@ public class TrainModelActivity extends AppCompatActivity {
 
 
     /**
-     * 获取Map 里面存了 采样点 和 标签列表
+     * 处理数据,从文件中读取训练特征数据
+     * 从选择的Wav文件输入到模型得出特征数据
+     * 合并后打乱
      */
     private static Map<String, float[][]> getAudioDataAndLabel(String[] indexToLabel){
         HashMap<String, float[][]> map = new HashMap<>();
@@ -498,13 +513,15 @@ public class TrainModelActivity extends AppCompatActivity {
             InputStream silenceBin = assetManager.open(TRAIN_DIR_NAME + "/" + OTHER_KW_FEATURE_FILE);
             float[] silenceFloatsFlatten = CustomAudioRecord.readWavFileBin(silenceBin);
             Log.e("check","silenceAudioNum +++ : "+silenceFloatsFlatten.length);
+
             // data process
             int sliceNum = output_cnt;
             ArrayList<float[]> floatsDataArray = new ArrayList<float[]>();
             ArrayList<String> labelsArray = new ArrayList<String>();
+
             // 1. noise data process
             int startIndex = 0;
-            while (startIndex<noiseFloatsFlatten.length){
+            while (startIndex < noiseFloatsFlatten.length){
                 int endIndex = Math.min(startIndex+sliceNum, noiseFloatsFlatten.length);
                 float[] subfloats = new float[endIndex - startIndex];
                 System.arraycopy(noiseFloatsFlatten,startIndex,subfloats,0,endIndex-startIndex);
@@ -512,9 +529,13 @@ public class TrainModelActivity extends AppCompatActivity {
                 labelsArray.add(NOISE);
                 startIndex=endIndex;
             }
+
+            int size = floatsDataArray.size();
+            Log.e("check","size +++ : "+size);
+
             // 2. other keyword data process
             startIndex = 0;
-            while (startIndex<silenceFloatsFlatten.length){
+            while (startIndex < silenceFloatsFlatten.length){
                 int endIndex = Math.min(startIndex+sliceNum, silenceFloatsFlatten.length);
                 float[] subfloats = new float[endIndex - startIndex];
                 System.arraycopy(silenceFloatsFlatten,startIndex,subfloats,0,endIndex-startIndex);
@@ -523,41 +544,41 @@ public class TrainModelActivity extends AppCompatActivity {
                 startIndex=endIndex;
             }
 
+            int size2 = floatsDataArray.size();
+            Log.e("check","size2 +++ : "+size2);
             // 3.customKeyword process
+
+            // 跑模型得出 keyword 特征
+            BaseModel baseModel = new BaseModel(context, MODEL_FILE, output_cnt);
 //            selectFileList --> string[]
-            ArrayList<float[]> keywordWavArray = new ArrayList<>();
+//            ArrayList<float[]> keywordWavArray = new ArrayList<>();
+            float[][] audio = new float[1][40000];
             for (String file : selectFileList) {
                 String subFileAbsPath = new File(wavDir, file).getAbsolutePath();
                 Log.e("check","- file:"+subFileAbsPath);
                 float[] floats = CustomAudioRecord.readWavFile(subFileAbsPath);
-                Log.e("check","- floats:"+floats[20000]);
-                keywordWavArray.add(floats);
-            }
-            float[][] inputWavFloats = new float[keywordWavArray.size()][40000];
-            for (int i = 0; i < keywordWavArray.size(); i++) {
-                inputWavFloats[i] = keywordWavArray.get(i);
-            }
-            float v = inputWavFloats[0][20000];
-
-            Log.e("check","- floats2:"+v);
-
-            // 跑模型得出 keyword 特征
-            BaseModel baseModel = new BaseModel(context, MODEL_FILE, output_cnt);
-            float[][] outputFeature = baseModel.infer(inputWavFloats);
-            Log.e("check","---"+outputFeature.length+"\n"+outputFeature[0].length);
-            Log.e("check","---"+outputFeature[0][88]);
-            for (float[] floats : outputFeature) {
-                floatsDataArray.add(floats);
+                audio[0] = floats;
+                Log.e("check","floatsDataArray +++ : "+audio[0][20000] +" " + KEYWORD);
+                float[][] infer = baseModel.infer(audio);
+                Log.e("check","infer +++ : "+infer[0].length + " - " +infer[0][55]+" " + KEYWORD);
+                floatsDataArray.add(infer[0]);
                 labelsArray.add(KEYWORD);
+                Log.e("check","----------------------------------------------");
             }
             Log.e("check","---keyword:  "+labelsArray.get(labelsArray.size()-1));
             Log.e("check","---SimpleLegth:  "+labelsArray.size());
+            // 关闭模型
+            baseModel.close();
 
             // 打乱数组
             // 打乱
             long seed = System.nanoTime();
             Collections.shuffle(floatsDataArray,new Random(seed));
             Collections.shuffle(labelsArray,new Random(seed));
+
+            Log.e("check","---keyword:  "+labelsArray.get(labelsArray.size()-1));
+            Log.e("check","---SimpleLegth:  "+labelsArray.size());
+
 
             float[][] audio_feature = new float[floatsDataArray.size()][];
             for (int i = 0; i < floatsDataArray.size(); i++) {
@@ -574,7 +595,6 @@ public class TrainModelActivity extends AppCompatActivity {
             map.put("audios_feature",audio_feature);
             map.put("audios_labels",audiolabels);
 
-
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -584,7 +604,8 @@ public class TrainModelActivity extends AppCompatActivity {
 
 
     /**
-     * 获取Map 里面存了 文件列表 和 标签列表
+     * 处理Wav文件，训练集为全为Wav文件时用这个
+     * 返回：Map 存了文件路径和标签值
      */
     private static Map<String, String[]> getFileAbsPathAndLabel(String[] indexToLabel){
         ArrayList<String> filePathArray = new ArrayList<>();
