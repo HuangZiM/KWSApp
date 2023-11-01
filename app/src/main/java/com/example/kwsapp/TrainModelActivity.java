@@ -35,6 +35,11 @@ import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
 
+import org.tensorflow.lite.DataType;
+import org.tensorflow.lite.Interpreter;
+import org.tensorflow.lite.schema.Tensor;
+import org.tensorflow.lite.support.tensorbuffer.TensorBuffer;
+
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -62,6 +67,7 @@ public class TrainModelActivity extends AppCompatActivity {
     private static EditText editEpochs;
     private static Spinner sprSelectModel;
     private static String MODEL_FILE = "baseModel.tflite";
+    private static String AUG_MODEL_FILE = "audioAugment.tflite";
     private static String ENABLE_MODEL_FILE;
     private static Context context;
     private static File trainDir;
@@ -75,11 +81,13 @@ public class TrainModelActivity extends AppCompatActivity {
     private static EnableTrainModel embedingModel;
     private static boolean isTraining = false;
     private static String[] modelFile;
-    private static int output_cnt = 128;
+    private static int feature_cnt = 128;
+    private static int auged_size = 40000;
     private static  int batchSize = 64;
     private static String NOISE_FEATURE_FILE = "noise_feature.bin";
-    private static String TRAIN_DIR_NAME = "trainDatasets";
+    private static String BGN_WAV_FILE = "bgn_wav.bin";
     private static String OTHER_KW_FEATURE_FILE = "otherKeyword_feature.bin";
+    private static String TRAIN_DIR_NAME = "trainDatasets";
 
     private static List<Entry> lossEntries;
     private static List<Entry> accEntries;
@@ -280,7 +288,6 @@ public class TrainModelActivity extends AppCompatActivity {
                 isTraining = true;
                 btnStartTrain.setText("正在训练");
                 btnStartTrain.setBackgroundColor(Color.rgb(255, 10, 10));
-                showResultView.setText("模型正在训练中，请等待。");
                 int epochs = Integer.valueOf(editEpochs.getText().toString());
                 new Thread(new Runnable() {
                     @Override
@@ -302,6 +309,8 @@ public class TrainModelActivity extends AppCompatActivity {
                         });
                     }
                 }).start();
+            }else {
+                CustomCommonUtils.showCustomToast(context,"正在训练模型，请稍等。");
             }
         }
 
@@ -362,7 +371,7 @@ public class TrainModelActivity extends AppCompatActivity {
      * 训练模型 当训练数据是二进制文件获取的时候
      * 用此方法
      */
-    public static Map<String, float[]> start_trainModel_bin(int epochs, int batchSize){
+    public Map<String, float[]> start_trainModel_bin(int epochs, int batchSize){
         embedingModel = new EnableTrainModel(context, ENABLE_MODEL_FILE);
         String[] indexToLabel = getIndexToLabel(KEYWORD);
         Log.e("check", String.valueOf(indexToLabel.length));
@@ -374,7 +383,12 @@ public class TrainModelActivity extends AppCompatActivity {
         for (int i = 0; i < 25; i++) {
             Log.e("check","floatsDataArray---label  -  :  "+ i +" : "+audiosFeatures[i][77]+" - "+audiosLabels[i][0]);
         }
-
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                showResultView.setText("模型正在训练中，请等待。");
+            }
+        });
 
         // 模型训练
         Map<String, float[]> historyResult = embedingModel.train(audiosFeatures, audiosLabels, epochs, batchSize);
@@ -503,7 +517,7 @@ public class TrainModelActivity extends AppCompatActivity {
      * 从选择的Wav文件输入到模型得出特征数据
      * 合并后打乱
      */
-    private static Map<String, float[][]> getAudioDataAndLabel(String[] indexToLabel){
+    private Map<String, float[][]> getAudioDataAndLabel(String[] indexToLabel){
         HashMap<String, float[][]> map = new HashMap<>();
         AssetManager assetManager = context.getAssets();
         try {
@@ -512,10 +526,21 @@ public class TrainModelActivity extends AppCompatActivity {
 
             InputStream silenceBin = assetManager.open(TRAIN_DIR_NAME + "/" + OTHER_KW_FEATURE_FILE);
             float[] silenceFloatsFlatten = CustomAudioRecord.readWavFileBin(silenceBin);
+
+            InputStream bgnWavBin = assetManager.open(TRAIN_DIR_NAME + "/" + BGN_WAV_FILE);
+            float[] bgnFloatsFlatten = CustomAudioRecord.readWavFileBin(bgnWavBin);
+
             Log.e("check","silenceAudioNum +++ : "+silenceFloatsFlatten.length);
 
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    showResultView.setText("正在处理数据。。。");
+                }
+            });
+
             // data process
-            int sliceNum = output_cnt;
+            int sliceNum = feature_cnt;
             ArrayList<float[]> floatsDataArray = new ArrayList<float[]>();
             ArrayList<String> labelsArray = new ArrayList<String>();
 
@@ -546,38 +571,97 @@ public class TrainModelActivity extends AppCompatActivity {
 
             int size2 = floatsDataArray.size();
             Log.e("check","size2 +++ : "+size2);
-            // 3.customKeyword process
 
-            // 跑模型得出 keyword 特征
-            BaseModel baseModel = new BaseModel(context, MODEL_FILE, output_cnt);
-//            selectFileList --> string[]
-//            ArrayList<float[]> keywordWavArray = new ArrayList<>();
-            float[][] audio = new float[1][40000];
-            for (String file : selectFileList) {
-                String subFileAbsPath = new File(wavDir, file).getAbsolutePath();
-                Log.e("check","- file:"+subFileAbsPath);
-                float[] floats = CustomAudioRecord.readWavFile(subFileAbsPath);
-                audio[0] = floats;
-                Log.e("check","floatsDataArray +++ : "+audio[0][20000] +" " + KEYWORD);
-                float[][] infer = baseModel.infer(audio);
-                Log.e("check","infer +++ : "+infer[0].length + " - " +infer[0][55]+" " + KEYWORD);
+
+
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    showResultView.setText("正在增强数据。。。");
+                }
+            });
+            // 3.customKeyword process
+            // 数据增强
+            // 导入增强模型
+            Interpreter augModel = new Interpreter(BaseModel.loadModelFile(context, AUG_MODEL_FILE));
+
+            // 导入提取特征模型
+            BaseModel baseModel = new BaseModel(context, MODEL_FILE, feature_cnt);
+
+            float[][] input1 = new float[1][auged_size];
+            float[][] input2 = new float[1][auged_size];
+
+            Random random = new Random();
+            for (int i = 0; i < 300; i++) {
+                // 随机选取 样本
+                int index = random.nextInt(selectFileList.size());
+                String wavFilePath = new File(wavDir, selectFileList.get(index)).getAbsolutePath();
+                float[] audiofloats = CustomAudioRecord.readWavFile(wavFilePath);
+                input1[0] = audiofloats;
+
+                // 随机选取 背景噪声
+                int index2 = random.nextInt(bgnFloatsFlatten.length/auged_size);
+                float[] bgnfloats = new float[auged_size];
+                System.arraycopy(bgnFloatsFlatten,index2*auged_size,bgnfloats,0,auged_size);
+                input2[0] = bgnfloats;
+
+                // 输出
+                float[][] output = new float[1][auged_size];
+
+                // 定义增强模型输入
+                Object[] inputs = {input1, input2};
+                // 定义增强模型输出
+                Map<Integer, Object> outputs = new HashMap<>();
+                outputs.put(0, output);
+                // 得到输出
+                augModel.runForMultipleInputsOutputs(inputs, outputs);
+
+                // 得到输出后跑基础模型得到 keyword 特征
+                float[][] infer = baseModel.infer(output);
+
+                // 加入到数组里面
                 floatsDataArray.add(infer[0]);
                 labelsArray.add(KEYWORD);
-                Log.e("check","----------------------------------------------");
+
             }
-            Log.e("check","---keyword:  "+labelsArray.get(labelsArray.size()-1));
-            Log.e("check","---SimpleLegth:  "+labelsArray.size());
             // 关闭模型
+            augModel.close();
             baseModel.close();
 
+
+//            // 3.customKeyword process
+//            // 跑模型得出 keyword 特征
+//            BaseModel baseModel = new BaseModel(context, MODEL_FILE, output_cnt);
+//            //  ArrayList<float[]> keywordWavArray = new ArrayList<>();
+//            float[][] audio = new float[1][40000];
+//
+//            for (String file : selectFileList) {
+//                String subFileAbsPath = new File(wavDir, file).getAbsolutePath();
+//                Log.e("check","- file:"+subFileAbsPath);
+//                float[] floats = CustomAudioRecord.readWavFile(subFileAbsPath);
+//                audio[0] = floats;
+//                Log.e("check","floatsDataArray +++ : "+audio[0][20000] +" " + KEYWORD);
+//                float[][] infer = baseModel.infer(audio);
+//                Log.e("check","infer +++ : "+infer[0].length + " - " +infer[0][55]+" " + KEYWORD);
+//                floatsDataArray.add(infer[0]);
+//                labelsArray.add(KEYWORD);
+//                Log.e("check","----------------------------------------------");
+//            }
+//            Log.e("check","---keyword:  "+labelsArray.get(labelsArray.size()-1));
+//            Log.e("check","---SimpleLegth:  "+labelsArray.size());
+//            // 关闭模型
+//            baseModel.close();
+
+
+
+
             // 打乱数组
-            // 打乱
             long seed = System.nanoTime();
             Collections.shuffle(floatsDataArray,new Random(seed));
             Collections.shuffle(labelsArray,new Random(seed));
 
             Log.e("check","---keyword:  "+labelsArray.get(labelsArray.size()-1));
-            Log.e("check","---SimpleLegth:  "+labelsArray.size());
+            Log.e("check","---SimpleLength:  "+labelsArray.size());
 
 
             float[][] audio_feature = new float[floatsDataArray.size()][];

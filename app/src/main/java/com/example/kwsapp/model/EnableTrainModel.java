@@ -420,7 +420,7 @@ public class EnableTrainModel{
         Map<String, Object> inputs = new HashMap<>();
         inputs.put("x", preAudios.rewind());
         Map<String, Object> outputs = new HashMap<>();
-        outputs.put("output", preOutputs);  // 还有个logits ,output
+        outputs.put("output", preOutputs);  // 还有个logits ,output 是softmax后的概率
         interpreter.runSignature(inputs, outputs, "infer");
         preOutputs.rewind();
 

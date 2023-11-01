@@ -319,6 +319,7 @@ public class MainActivity extends AppCompatActivity {
 
         float[][] inputData = new float[1][floatBuffer.length];
         inputData[0]=floatBuffer;
+        // 预测
         float[] infer = combinationModel.infer(inputData);
 //        String result = modelInference(model,inputData);
         // 找出最大值和索引值;

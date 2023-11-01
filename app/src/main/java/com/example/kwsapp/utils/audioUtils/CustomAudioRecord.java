@@ -37,9 +37,10 @@ public class CustomAudioRecord {
     private static int AUDIO_FORMAT = AudioFormat.ENCODING_PCM_16BIT;
     private AudioRecord audioRecord;
     private Context context;
-    private boolean isRecording = false;
+    private static boolean isRecording = false;
     private int bufferSize;
     private Thread recordingThread;
+
     public boolean isRecording() {
         return isRecording;
     }
@@ -64,7 +65,6 @@ public class CustomAudioRecord {
         bufferSize = AudioRecord.getMinBufferSize(SAMPLE_RATE_INHZ, IN_CHANNEL_CONFIG, AUDIO_FORMAT);
         audioRecord = new AudioRecord(MediaRecorder.AudioSource.MIC, SAMPLE_RATE_INHZ, IN_CHANNEL_CONFIG, AUDIO_FORMAT, bufferSize);
     }
-
 
 
 
@@ -222,15 +222,20 @@ public class CustomAudioRecord {
 
         // 根据长度 >40000: 取前40000; <40000: 计算差距随机数，设置起始位置开始填充数据
         int offset = 0;
+        Random random = new Random();
         int b = audioFloat.length - audioData.length;
-        if (b>0) {
-            Random random = new Random();
-            offset = random.nextInt(b);
+        if (b != 0) {
+            offset = random.nextInt(Math.abs(b));
         }
 
         for (int i = 0; i < audioData.length; i++) {
             if (i==audioFloat.length) break;
-            audioFloat[i+offset] = (float) audioData[i] / 32768.0f;
+            if (b>0) {
+                audioFloat[i + offset] = (float) audioData[i] / 32768.0f;
+            }
+            if (b<=0) {
+                audioFloat[i] = (float) audioData[i + offset] / 32768.0f;
+            }
         }
         return audioFloat;
     }
