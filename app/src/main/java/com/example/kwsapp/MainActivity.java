@@ -319,7 +319,6 @@ public class MainActivity extends AppCompatActivity {
 
         float[][] inputData = new float[1][floatBuffer.length];
         inputData[0]=floatBuffer;
-        // 预测
         float[] infer = combinationModel.infer(inputData);
 //        String result = modelInference(model,inputData);
         // 找出最大值和索引值;
@@ -331,9 +330,19 @@ public class MainActivity extends AppCompatActivity {
                 maxIndex = i;
             }
         }
-//        结果显示
+
+//        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+//            if (maxIndex==2){
+//                try {
+//                    CustomAudioRecord.playStream(getAssets().openFd("hei.wav"));
+//                } catch (IOException e) {
+//                    throw new RuntimeException(e);
+//                }
+//            }
+//        }
+        // 结果显示
         resultView.setText(indexToLabel[maxIndex]+" : "+maxValue);
-//                tflite.close();
+        //       tflite.close();
     }
 
 
