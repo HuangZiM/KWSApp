@@ -154,6 +154,7 @@ public class CustomAudioRecord {
                 }
             });
             Thread.sleep(1000);
+
             mediaPlayer.prepare();
             mediaPlayer.start();
         }
