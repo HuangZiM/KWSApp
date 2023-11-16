@@ -142,18 +142,21 @@ public class CustomAudioRecord {
     }
 
     @RequiresApi(api = Build.VERSION_CODES.N)
-    public static void playStream(AssetFileDescriptor assetFileDescriptor) throws IOException{
+    public static void playStream(AssetFileDescriptor assetFileDescriptor) throws IOException, InterruptedException {
         MediaPlayer mediaPlayer = new MediaPlayer();
-        mediaPlayer.setDataSource(assetFileDescriptor);
-        mediaPlayer.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
-            @Override
-            public void onCompletion(MediaPlayer mp) {
-                // release the MediaPlayer object after playback is complete
-                mp.release();
-            }
-        });
-        mediaPlayer.prepare();
-        mediaPlayer.start();
+        if (!mediaPlayer.isPlaying()) {
+            mediaPlayer.setDataSource(assetFileDescriptor);
+            mediaPlayer.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+                @Override
+                public void onCompletion(MediaPlayer mp) {
+                    // release the MediaPlayer object after playback is complete
+                    mp.release();
+                }
+            });
+            Thread.sleep(1000);
+            mediaPlayer.prepare();
+            mediaPlayer.start();
+        }
     }
 
     // 播放PCM
@@ -186,6 +189,10 @@ public class CustomAudioRecord {
 
     public static float[] readWavFile(String wavFile) {
         File file = new File(wavFile);
+        if (!file.exists()){
+            throw new IllegalArgumentException("file not exist");
+        }
+
         DataInputStream dis = null;
         // 读取音频数据
         byte[] header = new byte[44];
@@ -212,7 +219,6 @@ public class CustomAudioRecord {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-
 
         short[] audioData = new short[data.length / 2];
         ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(audioData);

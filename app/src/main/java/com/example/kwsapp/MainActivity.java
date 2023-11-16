@@ -119,7 +119,6 @@ public class MainActivity extends AppCompatActivity {
 
         resultView = findViewById(R.id.result_text_view);
         btnStartRecord = findViewById(R.id.startRecord);
-        btnContinueRecord = findViewById(R.id.continueRecord);
         btnModelTrain = findViewById(R.id.modelTrain);
 
         sprSelectModel = findViewById(R.id.select_model);
@@ -197,21 +196,6 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        btnContinueRecord.setText("测试");
-        btnContinueRecord.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                CustomCommonUtils.showCustomToast(context,"没有东西播放咯，嘿嘿嘿!!!");
-//                File[] listFiles = new File(getExternalFilesDir("audioFile"), "wavFile").listFiles();
-//                String absolutePath = listFiles[10].getAbsolutePath();
-//                Log.e("check","absolutePath ----->"+absolutePath);
-//                float[] floats = CustomAudioRecord.readWavFile(absolutePath);
-//                float[][] inputdata = new float[1][];
-//                inputdata[0]=floats;
-//                float[] infer = combinationModel.infer(inputdata);
-//                Log.e("check","infer -----> 0: "+infer[0]+" 1: "+infer[1]+" 2: "+infer[2]);
-            }
-        });
     }
 
 //
@@ -278,20 +262,19 @@ public class MainActivity extends AppCompatActivity {
     @SuppressLint("MissingPermission")
     private void continueRecording() {
 //        初始化录音
-        floatBuffer = new float[AUDIO_BUFFER_SIZE];
         audioRecord = new AudioRecord(MediaRecorder.AudioSource.MIC,
                 SAMPLE_RATE_IN_HZ, IN_CHANNEL_CONFIG, AUDIO_FORMAT, AUDIO_BUFFER_SIZE*2);
         audioRecord.startRecording();
         mIsRecording = true;
         CustomCommonUtils.showCustomToast(context,"正在录制中......");
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                executor = new ScheduledThreadPoolExecutor(1);
-                executor.scheduleAtFixedRate(task, 0, 1500, TimeUnit.MILLISECONDS);
 
-            }
-        }).start();
+        executor = new ScheduledThreadPoolExecutor(1);
+        executor.scheduleAtFixedRate(task, 0, 1500, TimeUnit.MILLISECONDS);
+//        new Thread(new Runnable() {
+//            @Override
+//            public void run() {
+//            }
+//        }).start();
 
     }
 
@@ -310,6 +293,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void classifyRecord(){
+        floatBuffer = new float[AUDIO_BUFFER_SIZE];
         audioBuffer = new short[AUDIO_BUFFER_SIZE];
         int read = audioRecord.read(audioBuffer, 0, audioBuffer.length);
         Log.e("Check", String.valueOf(read));
@@ -331,17 +315,21 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
-//        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-//            if (maxIndex==2){
-//                try {
-//                    CustomAudioRecord.playStream(getAssets().openFd("hei.wav"));
-//                } catch (IOException e) {
-//                    throw new RuntimeException(e);
-//                }
-//            }
-//        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            if (maxIndex==2){
+                try {
+                    CustomAudioRecord.playStream(context.getAssets().openFd("audio/hei.wav"));
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        }
+
         // 结果显示
-        resultView.setText(indexToLabel[maxIndex]+" : "+maxValue);
+        resultView.setText(indexToLabel[maxIndex]+" : "+String.format("%.2f",maxValue*100)+"%");
+
         //       tflite.close();
     }
 

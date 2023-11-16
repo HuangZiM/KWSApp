@@ -39,8 +39,8 @@ public class CombinationModel {
 
     public float[] infer(float[][] inputWavFloats){
         float[][] outputFeature = baseModel.infer(inputWavFloats);
-        float[] infer = enableTrainModel.infer(outputFeature);
-        return infer;
+        float[] inferResult = enableTrainModel.infer(outputFeature);
+        return inferResult;
     }
 
     public void close(){

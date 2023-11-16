@@ -10,8 +10,8 @@
         android:id="@+id/startRecord"
         android:layout_width="100dp"
         android:layout_height="100dp"
-        android:layout_marginStart="60dp"
-        android:layout_marginBottom="100dp"
+        android:layout_marginStart="64dp"
+        android:layout_marginBottom="60dp"
         android:text="开始测试"
         android:textColorLink="#6750A4"
         android:textSize="18dp"
@@ -19,12 +19,12 @@
         app:layout_constraintStart_toStartOf="parent" />
 
     <Button
-        android:id="@+id/continueRecord"
+        android:id="@+id/modelTrain"
         android:layout_width="100dp"
         android:layout_height="100dp"
-        android:layout_marginEnd="60dp"
-        android:layout_marginBottom="100dp"
-        android:text="播放"
+        android:layout_marginEnd="64dp"
+        android:layout_marginBottom="60dp"
+        android:text="模型训练"
         android:textSize="18dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -77,14 +77,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <Button
-        android:id="@+id/modelTrain"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="36dp"
-        android:text="模型训练"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

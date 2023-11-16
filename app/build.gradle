@@ -24,7 +24,7 @@ android {
     android.applicationVariants.all {
         variant ->
             variant.outputs.all { output ->
-                output.outputFileName = "KWSApp.apk"
+                output.outputFileName = "唤醒.apk"
             }
     }
     buildTypes {
@@ -40,6 +40,7 @@ android {
     buildFeatures {
         mlModelBinding true
     }
+    ndkVersion '25.1.8937393'
 }
 
 

@@ -78,7 +78,7 @@ public class TrainModelActivity extends AppCompatActivity {
     private static String customKeyword;
     private static int CLASS_NUM = 3;
     static List<String> selectFileList;
-    private static EnableTrainModel embedingModel;
+    private static EnableTrainModel enableTrainModel;
     private static boolean isTraining = false;
     private static String[] modelFile;
     private static int feature_cnt = 128;
@@ -246,7 +246,7 @@ public class TrainModelActivity extends AppCompatActivity {
      * 用此方法
      */
     public static void start_trainModel_file(){
-        embedingModel = new EnableTrainModel(context, MODEL_FILE);
+        enableTrainModel = new EnableTrainModel(context, MODEL_FILE);
         String[] indexToLabel = getIndexToLabel(customKeyword);
         Log.e("check", String.valueOf(indexToLabel.length));
         Map<String, String[]> fileAbsPathAndLabel = getFileAbsPathAndLabel(indexToLabel);
@@ -261,16 +261,16 @@ public class TrainModelActivity extends AppCompatActivity {
 //                           Log.e("check",String.valueOf(audiolabels[3]));
 
         // 模型训练
-        history = embedingModel.train(audioFiles, audiolabels, 100, 64);
+        history = enableTrainModel.train(audioFiles, audiolabels, 100, 64);
 
         // 保存权重
         File outputFile = new File(context.getExternalFilesDir("modelCKPT"),
                 customKeyword +"_"+ MODEL_FILE.split("[.]")[0]+ ".ckpt");
-        embedingModel.save(outputFile);
+        enableTrainModel.save(outputFile);
 
         // 关闭模型
-        embedingModel.close();
-        embedingModel = null;
+        enableTrainModel.close();
+        enableTrainModel = null;
 
         // 训练完成
         isTraining = false;
@@ -372,7 +372,7 @@ public class TrainModelActivity extends AppCompatActivity {
      * 用此方法
      */
     public Map<String, float[]> start_trainModel_bin(int epochs, int batchSize){
-        embedingModel = new EnableTrainModel(context, ENABLE_MODEL_FILE);
+        enableTrainModel = new EnableTrainModel(context, ENABLE_MODEL_FILE);
         String[] indexToLabel = getIndexToLabel(KEYWORD);
         Log.e("check", String.valueOf(indexToLabel.length));
 
@@ -380,9 +380,7 @@ public class TrainModelActivity extends AppCompatActivity {
 
         float[][] audiosFeatures = audioDataAndLabel.get("audios_feature");
         float[][] audiosLabels = audioDataAndLabel.get("audios_labels");
-        for (int i = 0; i < 25; i++) {
-            Log.e("check","floatsDataArray---label  -  :  "+ i +" : "+audiosFeatures[i][77]+" - "+audiosLabels[i][0]);
-        }
+
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -391,17 +389,17 @@ public class TrainModelActivity extends AppCompatActivity {
         });
 
         // 模型训练
-        Map<String, float[]> historyResult = embedingModel.train(audiosFeatures, audiosLabels, epochs, batchSize);
+        Map<String, float[]> historyResult = enableTrainModel.train(audiosFeatures, audiosLabels, epochs, batchSize);
 
         // 保存权重
         File outputFile = new File(context.getExternalFilesDir("modelCKPT"),
                 KEYWORD +"_"+ ENABLE_MODEL_FILE.split("[.]")[0]+ ".ckpt");
 
-        embedingModel.save(outputFile);
+        enableTrainModel.save(outputFile);
 
         // 关闭模型
-        embedingModel.close();
-        embedingModel = null;
+        enableTrainModel.close();
+        enableTrainModel = null;
 
         // 将标签写入文件
         String labelOutputFile = new File(context.getExternalFilesDir("modelLabels"),
