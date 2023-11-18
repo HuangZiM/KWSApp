@@ -39,10 +39,11 @@ public class AudioCollectActivity extends AppCompatActivity {
     private String gender;
     private String age;
     private ArrayList<String> audioFileList;
+    float durationSeconds = 2.5f;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.audio_record);
+        setContentView(R.layout.activity_audio_collect);
         context = this;
         wavDir = new File(getExternalFilesDir("audioFile"), "wavFile");
         if (!wavDir.exists()){
@@ -55,8 +56,6 @@ public class AudioCollectActivity extends AppCompatActivity {
         keywordEdit = findViewById(R.id.keyword);
         showException = findViewById(R.id.show_exception);
         fileListview = findViewById(R.id.audio_lv);
-
-//        getData();
 
         audioFileList = new ArrayList<>();
         String[] list = wavDir.list();
@@ -82,14 +81,8 @@ public class AudioCollectActivity extends AppCompatActivity {
                     String outWavFile = new File(wavDir,fileName+".wav").getAbsolutePath();
 
                     if (customAudioRecord.isRecording()){
-//                        customAudioRecord.setRecording(false);
-//                        customAudioRecord.stopRecording();
-//                        customAudioRecord=null;
-//                        btnStartRecord.setText("录制音频");
-//                        btnStartRecord.setBackgroundColor(Color.rgb(103,80,164));
                         CustomCommonUtils.showCustomToast(context,"正在录制中，请稍后!");
                     }else {
-                        float durationSeconds = 2.5f;
                         customAudioRecord.setRecording(true);
                         btnStartRecord.setText("停止录制");
                         btnStartRecord.setBackgroundColor(Color.rgb(255,10,10));
@@ -118,6 +111,9 @@ public class AudioCollectActivity extends AppCompatActivity {
         });
     }
 
+    /**
+     * 检查 editView 的输入情况
+     */
     public Boolean checkEdit(){
         if (keyword.equals("")||keyword==null){
             showException.setText("请输入唤醒词!");

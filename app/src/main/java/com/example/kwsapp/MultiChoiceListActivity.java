@@ -30,13 +30,13 @@ public class MultiChoiceListActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.listview_flie);
+        setContentView(R.layout.activity_multi_choice);
         context=this;
         wavDir = new File(getExternalFilesDir("audioFile"),"wavFile");
         if (!wavDir.exists()){
             wavDir.mkdirs();
         }
-//        getData();
+
         audioFileList = wavDir.list();
 
         mlistview = findViewById(R.id.lv);
@@ -49,11 +49,11 @@ public class MultiChoiceListActivity extends AppCompatActivity {
         mlistview.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-//                CustomCommonUtils.showToast(context,"item " + position);
                 madapter.notifyDataSetChanged();
             }
         });
 
+        // 确定按扭功能 返回数据到前一个页面
         btnCommit.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -75,6 +75,8 @@ public class MultiChoiceListActivity extends AppCompatActivity {
                 CustomCommonUtils.showCustomToast(context,"请至少选择5个音频!");
             }
         });
+
+        // 取消按扭功能
         btnCancel.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

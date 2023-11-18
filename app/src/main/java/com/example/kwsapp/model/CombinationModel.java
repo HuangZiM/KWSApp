@@ -7,7 +7,7 @@ import java.io.File;
 
 public class CombinationModel {
     private Context context;
-    private BaseModel baseModel;
+    private EmbeddingModel embeddingModel;
     private EnableTrainModel enableTrainModel;
     private int CLASS_NUM = 3;
 
@@ -17,7 +17,7 @@ public class CombinationModel {
         }
         context = appContext;
         // 初始化基础模型模型
-        baseModel = new BaseModel(context, baseModelName);
+        embeddingModel = new EmbeddingModel(context, baseModelName);
         // 创建已经训练的模型
         enableTrainModel = new EnableTrainModel(context, enableTrainModelName);
         // 装载权重
@@ -29,7 +29,7 @@ public class CombinationModel {
     public CombinationModel(Context appContext, String baseModelName, String enableTrainModelName, String ckptFilePath){
         context = appContext;
         // 初始化基础模型模型
-        baseModel = new BaseModel(context, baseModelName);
+        embeddingModel = new EmbeddingModel(context, baseModelName);
         // 创建已经训练的模型
         enableTrainModel = EnableTrainModel.create(context, enableTrainModelName);
         // 装载权重
@@ -38,14 +38,14 @@ public class CombinationModel {
     }
 
     public float[] infer(float[][] inputWavFloats){
-        float[][] outputFeature = baseModel.infer(inputWavFloats);
+        float[][] outputFeature = embeddingModel.infer(inputWavFloats);
         float[] inferResult = enableTrainModel.infer(outputFeature);
         return inferResult;
     }
 
     public void close(){
-        if (baseModel!=null){
-            baseModel.close();
+        if (embeddingModel !=null){
+            embeddingModel.close();
         }
         if (enableTrainModel!=null){
             enableTrainModel.close();

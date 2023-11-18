@@ -24,6 +24,8 @@ import java.util.stream.IntStream;
 public class CustomCommonUtils {
     /**
      * 浮窗 只能在底部显示
+     * @param context
+     * @param text
      */
     public static void showToast(Context context, String text) {
         Toast toast = Toast.makeText(context, text, Toast.LENGTH_SHORT);
@@ -35,6 +37,8 @@ public class CustomCommonUtils {
     }
     /**
      * 自定义浮窗
+     * @param context
+     * @param text
      */
     public static void showCustomToast(Context context, String text) {
         LayoutInflater layoutInflater = LayoutInflater.from(context);

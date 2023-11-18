@@ -41,7 +41,7 @@ public class EnableTrainModel{
         MODEL_FILE = modelFile;
         activity = (Activity)context;
         try {
-            interpreter = new Interpreter(BaseModel.loadModelFile(context, modelFile));
+            interpreter = new Interpreter(EmbeddingModel.loadModelFile(context, modelFile));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -57,10 +57,18 @@ public class EnableTrainModel{
     public static EnableTrainModel create(Context context, String modelFile){
         return new EnableTrainModel(context,modelFile);
     }
-    public Map<String, float[]> train(String[] inputFiles, float[] inputLabels, int epochsint, int batchSize){
+
+    /**
+     * 训练模型流程 文件数据
+     * @param inputFiles 文件列表
+     * @param inputLabels 文件标签
+     * @param epochs 训练轮数
+     * @param batchSize 分批大小
+     */
+    public Map<String, float[]> train(String[] inputFiles, float[] inputLabels, int epochs, int batchSize){
         showTrainResultView = ((Activity)context).findViewById(R.id.show_train_result);
         // init parameter
-        int NUM_EPOCHS = epochsint;
+        int NUM_EPOCHS = epochs;
         int BATCH_SIZE = batchSize;
         int NUM_TRAININGS = inputLabels.length;
         int TOTAL_SIMPLE = 40000;
@@ -71,7 +79,7 @@ public class EnableTrainModel{
         float[] acces = new float[NUM_EPOCHS];
 
         try {
-            interpreter = new Interpreter(BaseModel.loadModelFile(context, MODEL_FILE));
+            interpreter = new Interpreter(EmbeddingModel.loadModelFile(context, MODEL_FILE));
             // To do audio read
             List<FloatBuffer> trainAudioBatches = new ArrayList<>(NUM_BATCHES+1);
             List<FloatBuffer> trainLabelBatches = new ArrayList<>(NUM_BATCHES+1);
@@ -183,11 +191,19 @@ public class EnableTrainModel{
         return result;
     }
 
-    public Map<String, float[]> train(float[][] inputAudioFloat, float[][] inputLabels, int epochsint, int batchSize){
+
+    /**
+     * 训练模型 音频数据
+     * @param inputAudioFloat 音频数据数组
+     * @param inputLabels 标签
+     * @param epochs 训练轮数
+     * @param batchSize 批次大小
+     */
+    public Map<String, float[]> train(float[][] inputAudioFloat, float[][] inputLabels, int epochs, int batchSize){
         showTrainResultView = ((Activity)context).findViewById(R.id.show_train_result);
         SimpleDateFormat dateFormat = new SimpleDateFormat("HH:mm:ss:SSS");
         // init parameter
-        int NUM_EPOCHS = epochsint;
+        int NUM_EPOCHS = epochs;
         int BATCH_SIZE = batchSize;
         int NUM_TRAININGS = inputLabels.length;
         int TOTAL_CNT = INPUT_CNT;
@@ -199,7 +215,7 @@ public class EnableTrainModel{
         float[] acces = new float[NUM_EPOCHS];
 
         try {
-            interpreter = new Interpreter(BaseModel.loadModelFile(context, MODEL_FILE));
+            interpreter = new Interpreter(EmbeddingModel.loadModelFile(context, MODEL_FILE));
             // To do audio read
             List<FloatBuffer> trainAudioBatches = new ArrayList<>();
             List<FloatBuffer> trainLabelBatches = new ArrayList<>();
@@ -210,7 +226,6 @@ public class EnableTrainModel{
 
                     // Fill the audio data values...
                     for (int j = i*BATCH_SIZE; j < i*BATCH_SIZE+BATCH_SIZE; j++) {
-//                        float[] floats = CustomAudioRecord.readWavFile(inputFiles[j]);
                         trainAudios.put(inputAudioFloat[j]);
                         trainLabels.put(inputLabels[j]);
                     }
@@ -259,7 +274,6 @@ public class EnableTrainModel{
                     float[][] audioData2D = new float[audioCnt][TOTAL_CNT];
                     int index = 0;
                     for (int i = 0; i < audioCnt; i++) {
-                        // 使用 System.arraycopy() 方法进行复制
                         System.arraycopy(audioData, index, audioData2D[i], 0, TOTAL_CNT);
                         index += TOTAL_CNT;
                     }
@@ -329,16 +343,6 @@ public class EnableTrainModel{
             interpreter=null;
         }
     }
-//
-//    @Override
-//    public void run() {
-//        activity.runOnUiThread(new Runnable() {
-//            @Override
-//            public void run() {
-//                showTrainResultView.setText(text);
-//            }
-//        });
-//    }
 
     /**
      * 安卓训练的模型，初始化并加载权重
@@ -347,17 +351,6 @@ public class EnableTrainModel{
         EnableTrainModel enableTrainModel = new EnableTrainModel(context, MODEL_FILE);
         enableTrainModel.loadWeights(ckptFile);
         return enableTrainModel;
-//        try {
-//            EnableTrainModel enableTrainModel = new EnableTrainModel(context, MODEL_FILE);
-//            interpreter = new Interpreter(BaseModel.loadModelFile(context,MODEL_FILE));
-//            File outputFile = new File(context.getExternalFilesDir("modelCKPT"), MODEL_FILE.split("[.]")[0]+".ckpt");
-//            Map<String, Object> inputs = new HashMap<>();
-//            inputs.put("checkpoint_path", outputFile.getAbsolutePath());
-//            Map<String, Object> outputs = new HashMap<>();
-//            interpreter.runSignature(inputs, outputs, "restore");
-//        } catch (IOException e) {
-//            e.printStackTrace();
-//        }
     }
 
     //
@@ -375,9 +368,33 @@ public class EnableTrainModel{
         interpreter.runSignature(inputs, outputs, "restore");
     }
 
-    /**
-     * 初始化的权重模型后的预测，官网的例子
-     */
+    public float[] infer(float[][] inputFloatsData){
+        FloatBuffer preAudios = ByteBuffer.allocateDirect(INPUT_CNT*4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+        FloatBuffer preOutputs = ByteBuffer.allocateDirect(OUT_CNT*4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+
+        // Fill the test data.
+        preAudios.put(inputFloatsData[0]);
+
+        // Run the inference.
+        Map<String, Object> inputs = new HashMap<>();
+        inputs.put("x", preAudios.rewind());
+        Map<String, Object> outputs = new HashMap<>();
+        outputs.put("output", preOutputs);  // 还有个logits ,output 是softmax后的概率
+        interpreter.runSignature(inputs, outputs, "infer");
+        preOutputs.rewind();
+
+        int remaining = preOutputs.remaining();
+        float[] resultScore = new float[remaining];
+        preOutputs.get(resultScore);
+        return resultScore;
+
+    }
+}
+
+
+/**
+ * 初始化的权重模型后的预测，官网的例子
+ */
 //    public void infer(Interpreter tflite){
 //            // Restore the weights from the checkpoint file.
 //
@@ -407,27 +424,3 @@ public class EnableTrainModel{
 //            testLabels[i] = index;
 //        }
 //    }
-
-
-    public float[] infer(float[][] inputFloatsData){
-        FloatBuffer preAudios = ByteBuffer.allocateDirect(INPUT_CNT*4).order(ByteOrder.nativeOrder()).asFloatBuffer();
-        FloatBuffer preOutputs = ByteBuffer.allocateDirect(OUT_CNT*4).order(ByteOrder.nativeOrder()).asFloatBuffer();
-
-        // Fill the test data.
-        preAudios.put(inputFloatsData[0]);
-
-        // Run the inference.
-        Map<String, Object> inputs = new HashMap<>();
-        inputs.put("x", preAudios.rewind());
-        Map<String, Object> outputs = new HashMap<>();
-        outputs.put("output", preOutputs);  // 还有个logits ,output 是softmax后的概率
-        interpreter.runSignature(inputs, outputs, "infer");
-        preOutputs.rewind();
-
-        int remaining = preOutputs.remaining();
-        float[] resultScore = new float[remaining];
-        preOutputs.get(resultScore);
-        return resultScore;
-
-    }
-}

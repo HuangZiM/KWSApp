@@ -25,7 +25,6 @@ public class AudioLvAdapter extends BaseAdapter {
     private ArrayList<String> audioPathList;
     private Context context;
 
-
     public AudioLvAdapter(Context context,ArrayList<String> listPath) {
         this.audioPathList = listPath;
         this.context = context;
@@ -37,7 +36,6 @@ public class AudioLvAdapter extends BaseAdapter {
     public void setListPath(ArrayList<String> listPath) {
         this.audioPathList = listPath;
     }
-
 
     @Override
     public int getCount() {
@@ -75,6 +73,7 @@ public class AudioLvAdapter extends BaseAdapter {
             viewHolder = (ViewHolder) convertView.getTag();
         }
         viewHolder.tvContext.setText(audioPathList.get(position));
+        // 删除文件功能
         viewHolder.btnDelete.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -96,6 +95,7 @@ public class AudioLvAdapter extends BaseAdapter {
                         .show();
             }
         });
+        // 音频播放功能
         viewHolder.btnPlay.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

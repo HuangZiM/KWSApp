@@ -67,7 +67,6 @@ public class CustomAudioRecord {
     }
 
 
-
     public void startRecord(float durationSeconds, String outWavFile) {
         bufferSize = (int) (durationSeconds * SAMPLE_RATE_INHZ);
         audioRecord.startRecording();
@@ -128,12 +127,22 @@ public class CustomAudioRecord {
         audioRecord=null;
     }
 
+    /**
+     * PCM文件转为Wav文件
+     * @param inputFile 输入文件路径
+     * @param outputFile 输出文件路径
+     * @param deleteOrg 是否删除源文件
+     */
     static void convertWavFile(String inputFile,String outputFile,boolean deleteOrg){
         PcmToWavUtil pcmToWavUtil = new PcmToWavUtil();
         pcmToWavUtil.pcmToWav(inputFile,outputFile,deleteOrg);
     }
 
-    // 播放Wav文件
+
+    /**
+     * 播放Wav文件
+     * @param filePath 文件路径
+     */
     public static void playWav(String filePath) throws IOException{
         MediaPlayer mediaPlayer = new MediaPlayer();
         mediaPlayer.setDataSource(filePath); //设置WAV文件的路径
@@ -141,6 +150,10 @@ public class CustomAudioRecord {
         mediaPlayer.start();
     }
 
+    /**
+     * 播放 目标文件
+     * @param assetFileDescriptor 文件的描述器，适应安卓的assets路径
+     */
     @RequiresApi(api = Build.VERSION_CODES.N)
     public static void playStream(AssetFileDescriptor assetFileDescriptor) throws IOException, InterruptedException {
         MediaPlayer mediaPlayer = new MediaPlayer();
@@ -153,14 +166,18 @@ public class CustomAudioRecord {
                     mp.release();
                 }
             });
-            Thread.sleep(1000);
+            Thread.sleep(1250);
 
             mediaPlayer.prepare();
             mediaPlayer.start();
         }
     }
 
-    // 播放PCM
+
+    /**
+     * 播放PCM 文件
+     * @param pcmFilePath 文件路径
+     */
     public static void playPcm(String pcmFilePath) throws IOException{
         File pcmFile = new File(pcmFilePath);
         int simpleRate = 16000;
@@ -188,6 +205,10 @@ public class CustomAudioRecord {
         audioTrack.stop();
     }
 
+    /**
+     * 读WAV文件转为float数据
+     * @param wavFile 文件路径
+     */
     public static float[] readWavFile(String wavFile) {
         File file = new File(wavFile);
         if (!file.exists()){
@@ -248,7 +269,8 @@ public class CustomAudioRecord {
     }
 
     /**
-     * 读大端序的
+     * 读大端序的二进制文件
+     * @param filePathBin 二进制文件路径
      */
     public static float[] readWavFileBin(String filePathBin){
         int len = (int)(new File(filePathBin).length() / 4);
@@ -269,6 +291,7 @@ public class CustomAudioRecord {
 
     /**
      * 读大端序的二进制文件
+     * @param inputStream 二进制文件路径，适应安卓的assets路径
      */
     public static float[] readWavFileBin(InputStream inputStream){
 //        FileInputStream fis = (FileInputStream) inputStream;

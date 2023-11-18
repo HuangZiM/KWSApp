@@ -1,6 +1,5 @@
 package com.example.kwsapp.layout;
 
-
 import android.content.Context;
 import android.util.AttributeSet;
 import android.widget.Checkable;

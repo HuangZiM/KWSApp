@@ -21,12 +21,12 @@ android {
         }
 
     }
-    android.applicationVariants.all {
-        variant ->
-            variant.outputs.all { output ->
-                output.outputFileName = "唤醒.apk"
-            }
-    }
+//    android.applicationVariants.all {
+//        variant ->
+//            variant.outputs.all { output ->
+//                output.outputFileName = "唤醒.apk"
+//            }
+//    }
     buildTypes {
         release {
             minifyEnabled false
@@ -40,7 +40,7 @@ android {
     buildFeatures {
         mlModelBinding true
     }
-    ndkVersion '25.1.8937393'
+    ndkVersion '20.1.5948944'
 }
 
 

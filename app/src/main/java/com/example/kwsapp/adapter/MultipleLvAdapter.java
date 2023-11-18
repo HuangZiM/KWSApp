@@ -62,8 +62,9 @@ public class MultipleLvAdapter extends BaseAdapter {
         }else {
             viewHolder = (ViewHolder) convertView.getTag();
         }
-
+        // 设置显示文本内容
         viewHolder.tv_context.setText(audioPathList[position]);
+        // 监听选中的位置
         if (listView.isItemChecked(position)){
             viewHolder.iv_ischeck.setImageResource(R.drawable.alert_dark_frame);
 

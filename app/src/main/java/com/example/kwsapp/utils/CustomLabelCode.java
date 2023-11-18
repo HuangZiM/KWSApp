@@ -9,24 +9,34 @@ public class CustomLabelCode {
     private String[] indexToLabel;
     private Map<String, Float> labelToIndex;
     private int classNum;
+
+    /**
+     * 初始化
+     */
     public CustomLabelCode(String[] indexToLabel){
         init(indexToLabel);
     }
 
-    public CustomLabelCode() {
+    public CustomLabelCode() {}
 
-    }
-
+    /**
+     * 初始化并匹配标签列表
+     * @param indexToLabel 输出标签列表
+     */
     public static CustomLabelCode fit(String[] indexToLabel){
         return new CustomLabelCode(indexToLabel);
     }
+
     public void init(String[] mIndexToLabel){
         indexToLabel = mIndexToLabel;
         classNum = indexToLabel.length;
         labelToIndex = labelToIndex();
     }
 
-
+    /**
+     * 从标签获得数字编码
+     * @return Map
+     */
     public Map<String, Float> labelToIndex(){
         if (indexToLabel==null){
             throw new RuntimeException("indexTolabel is null");
@@ -37,7 +47,6 @@ public class CustomLabelCode {
         }
         return map;
     }
-
 
     public ArrayList<Float> convertDigitCodeArr(ArrayList<String> labelArr){
         ArrayList digitCode = new ArrayList<Float>(labelArr.size());
@@ -52,6 +61,7 @@ public class CustomLabelCode {
 
     /**
      * 数字编码 1D
+     * @param labelArr 标签数组
      */
     public float[] convertDigitCode(String[] labelArr){
         float[] digitCode = new float[labelArr.length];
@@ -65,7 +75,8 @@ public class CustomLabelCode {
     }
 
     /**
-     * 数字编码 2D
+     * 数字编码 2维
+     * @param labelArr 标签数组
      */
     public float[][] convertDigitCode2D(String[] labelArr){
         float[][] digitCode = new float[labelArr.length][1];
@@ -80,6 +91,7 @@ public class CustomLabelCode {
 
     /**
      * 独热编码
+     * @param labelArr 标签数组
      */
     public ArrayList<float[]> convertOneHot(ArrayList<String> labelArr){
         if (indexToLabel==null){

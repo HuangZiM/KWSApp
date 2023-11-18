@@ -5,18 +5,13 @@ import android.content.res.AssetFileDescriptor;
 
 
 import org.tensorflow.lite.Interpreter;
-import org.tensorflow.lite.support.audio.TensorAudio;
-import org.tensorflow.lite.support.label.Category;
-import org.tensorflow.lite.task.audio.classifier.AudioClassifier;
-import org.tensorflow.lite.task.audio.classifier.Classifications;
 
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
-import java.util.List;
 
-public class BaseModel {
+public class EmbeddingModel {
 
     private String MODEL_FILE;
     private Context context;
@@ -31,13 +26,13 @@ public class BaseModel {
         return tflite;
     }
 
-    public BaseModel(Context appContext, String model,int classNum){
+    public EmbeddingModel(Context appContext, String model, int classNum){
         context = appContext;
         MODEL_FILE = model;
         class_num = classNum;
         tflite = initModel(context,model);
     }
-    public BaseModel(Context appContext, String model){
+    public EmbeddingModel(Context appContext, String model){
         context = appContext;
         MODEL_FILE = model;
         tflite = initModel(context,model);
@@ -82,6 +77,7 @@ public class BaseModel {
             tflite.close();
         }
     }
+}
 
 //    /**
 //     * 官网的方法，自己的音频模型用不了
@@ -102,4 +98,3 @@ public class BaseModel {
 //        float score = category.getScore();
 //        return label+" : "+score;
 //    }
-}
