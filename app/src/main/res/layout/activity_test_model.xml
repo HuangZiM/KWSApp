@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg"
+    tools:context=".MainActivity">
+
+
+    <TextView
+        android:id="@+id/fixed_select_model"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="44dp"
+        android:text="选择模型:"
+        android:textSize="20dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.141"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <Spinner
+        android:id="@+id/select_model"
+        android:layout_width="300dp"
+        android:layout_height="35dp"
+        android:ellipsize="end"
+        android:hint="请输入唤醒词"
+        android:maxLines="1"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.495"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/fixed_select_model" />
+
+
+    <TextView
+        android:id="@+id/textView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="输出结果:"
+        android:textSize="20dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.141"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/select_model" />
+
+    <TextView
+        android:id="@+id/result_text_view"
+        android:layout_width="300dp"
+        android:layout_height="350dp"
+        android:background="#80E3E3E3"
+        android:padding="10dp"
+        android:scrollbars="vertical"
+        android:singleLine="false"
+        android:text=""
+        android:textSize="12dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.504"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/textView"
+        tools:layout_editor_absolute="0dp" />
+
+        <com.example.kwsapp.widget.AntiAudioWaveSurfaceView
+            android:id="@+id/audioWaveView"
+            android:layout_width="300dp"
+            android:layout_height="100dp"
+            android:layout_marginTop="10dp"
+            app:animationFrame="48"
+            app:frameTime="48"
+            app:audioTotal="40000"
+            app:autoControl="false"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/result_text_view"
+            app:sampleRate="16000"
+            app:strokeColor="@color/blue"
+            app:strokeWidth="1px" />
+
+    <Button
+        android:id="@+id/startRecord"
+        android:layout_width="120dp"
+        android:layout_height="50dp"
+        android:backgroundTint="#5A73FF"
+        android:text="开始测试"
+        android:textColorLink="#5A73FF"
+        android:textSize="18dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.498"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/audioWaveView" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

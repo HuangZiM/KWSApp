@@ -12,13 +12,16 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.kwsapp.adapter.AudioLvAdapter;
+import com.example.kwsapp.bean.FilePathName;
 import com.example.kwsapp.utils.CustomCommonUtils;
 import com.example.kwsapp.utils.audioUtils.CustomAudioRecord;
+import com.example.kwsapp.widget.AntiAudioWaveSurfaceView;
 
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 
 public class AudioCollectActivity extends AppCompatActivity {
@@ -38,8 +41,9 @@ public class AudioCollectActivity extends AppCompatActivity {
     private String name;
     private String gender;
     private String age;
-    private ArrayList<String> audioFileList;
+    private ArrayList<FilePathName> audioFileArr;
     float durationSeconds = 2.5f;
+    private AntiAudioWaveSurfaceView antiAudioWaveView;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -56,13 +60,14 @@ public class AudioCollectActivity extends AppCompatActivity {
         keywordEdit = findViewById(R.id.keyword);
         showException = findViewById(R.id.show_exception);
         fileListview = findViewById(R.id.audio_lv);
+        antiAudioWaveView = findViewById(R.id.antiAudioWaveView);
 
-        audioFileList = new ArrayList<>();
+        audioFileArr = new ArrayList<>();
         String[] list = wavDir.list();
         for (String file : list) {
-            audioFileList.add(file);
+            audioFileArr.add(new FilePathName(file));
         }
-        mAdapter = new AudioLvAdapter(context, audioFileList);
+        mAdapter = new AudioLvAdapter(context, audioFileArr);
         fileListview.setAdapter(mAdapter);
 
         btnStartRecord.setOnClickListener(new View.OnClickListener() {
@@ -73,12 +78,14 @@ public class AudioCollectActivity extends AppCompatActivity {
                 age = String.valueOf(ageEdit.getText());
                 gender = String.valueOf(genderEdit.getText());
                 if (checkEdit()) {
-                    customAudioRecord = new CustomAudioRecord(context);
+                    customAudioRecord = new CustomAudioRecord(context, antiAudioWaveView);
 
                     SimpleDateFormat format = new SimpleDateFormat("yyMMddHHmmss");
                     String time = format.format(new Date());
-                    String fileName = keyword +"_"+time+"_" + name + "_" + age + "_" + gender;
-                    String outWavFile = new File(wavDir,fileName+".wav").getAbsolutePath();
+
+                    FilePathName filePathName = new FilePathName(keyword, Long.valueOf(time), name, gender, age,".wav");
+
+                    String outWavFile = new File(wavDir, filePathName.getFileName()).getAbsolutePath();
 
                     if (customAudioRecord.isRecording()){
                         CustomCommonUtils.showCustomToast(context,"正在录制中，请稍后!");
@@ -93,13 +100,15 @@ public class AudioCollectActivity extends AppCompatActivity {
                                     customAudioRecord.audioRecord(durationSeconds, outWavFile);
                                 } catch (IOException e) {
                                     throw new RuntimeException(e);
+                                }finally {
                                 }
                                 runOnUiThread(new Runnable() {
                                     @Override
                                     public void run() {
                                         btnStartRecord.setText("录制音频");
                                         btnStartRecord.setBackgroundColor(Color.rgb(103,80,164));
-                                        audioFileList.add(fileName+".wav");
+                                        audioFileArr.add(filePathName);
+                                        Collections.sort(audioFileArr);
                                         mAdapter.notifyDataSetChanged();
                                     }
                                 });
@@ -131,4 +140,10 @@ public class AudioCollectActivity extends AppCompatActivity {
         showException.setText("");
         return true;
     }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+    }
+
 }

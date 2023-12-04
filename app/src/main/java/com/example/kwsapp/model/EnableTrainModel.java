@@ -59,11 +59,12 @@ public class EnableTrainModel{
     }
 
     /**
-     * 训练模型流程 文件数据
+     * 训练模型流程 数据集从WAV文件中读取
      * @param inputFiles 文件列表
      * @param inputLabels 文件标签
      * @param epochs 训练轮数
      * @param batchSize 分批大小
+     * @return 返回训练过程中的loss和acc
      */
     public Map<String, float[]> train(String[] inputFiles, float[] inputLabels, int epochs, int batchSize){
         showTrainResultView = ((Activity)context).findViewById(R.id.show_train_result);
@@ -193,11 +194,12 @@ public class EnableTrainModel{
 
 
     /**
-     * 训练模型 音频数据
+     * 训练模型 二进制音频数据
      * @param inputAudioFloat 音频数据数组
      * @param inputLabels 标签
      * @param epochs 训练轮数
      * @param batchSize 批次大小
+     * @return 返回训练过程中的loss和acc
      */
     public Map<String, float[]> train(float[][] inputAudioFloat, float[][] inputLabels, int epochs, int batchSize){
         showTrainResultView = ((Activity)context).findViewById(R.id.show_train_result);
@@ -304,7 +306,7 @@ public class EnableTrainModel{
                 if (((epoch + 1) % 10 == 0)||(epoch == NUM_EPOCHS)) {
                     String time = dateFormat.format(new Date());
                     text += "Finished " + (epoch + 1) + " epochs.\tCurrentTime:"+time+"\n - current loss: " + loss.get(0)
-                            + "\n - current accuracy: "+acc.get(0)+"\n";
+                            + "\n - current accuracy: "+acc.get(0)+"\n\n";
                     showTrainResultView.setText(text);
                     Log.e("score",
                             "Finished " + (epoch + 1) + " epochs, current loss: " + loss.get(0)

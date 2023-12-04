@@ -4,9 +4,10 @@
 
     <stroke
         android:width="5dp"
-        android:color="#FFFFFF" />
+        android:color="#FFFFFF"
+        />
 
     <corners
-        android:radius="5dp" />
+        android:radius="2dp" />
 
 </shape>

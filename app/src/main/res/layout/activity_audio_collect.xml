@@ -7,88 +7,69 @@
     tools:layout_editor_absoluteX="-1dp"
     tools:layout_editor_absoluteY="0dp">
 
+    <!--        android:background="#E3E3E3"-->
+
     <ListView
         android:id="@+id/audio_lv"
         android:layout_width="match_parent"
-        android:layout_height="400dp"
+        android:layout_height="350dp"
         android:layout_centerInParent="true"
-        android:layout_marginTop="5dp"
+        android:layout_marginTop="3dp"
         android:divider="@null"
         android:scrollbars="none"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/text_header"></ListView>
+        app:layout_constraintTop_toBottomOf="@+id/head"></ListView>
+
+    <com.example.kwsapp.widget.AntiAudioWaveSurfaceView
+        android:id="@+id/antiAudioWaveView"
+        android:layout_width="250dp"
+        android:layout_height="100dp"
+        android:layout_marginTop="10dp"
+        app:animationFrame="40"
+        app:audioTotal="40000"
+        app:autoControl="false"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.3"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/audio_lv"
+        app:sampleRate="16000"
+        app:strokeColor="@color/blue"
+        app:strokeWidth="1px" />
+
+    <TextView
+        android:id="@+id/show_exception"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:text=""
+        android:textColor="#FF2424"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.498"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/antiAudioWaveView" />
 
     <Button
         android:id="@+id/record_audio"
-        android:layout_width="100dp"
-        android:layout_height="100dp"
+        android:layout_width="150dp"
+        android:layout_height="60dp"
+        android:backgroundTint="#5A73FF"
         android:text="录制音频"
         android:textSize="18dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.498"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.95" />
-
-    <LinearLayout
-        android:id="@+id/linearLayout"
-        android:layout_width="325dp"
-        android:layout_height="40dp"
-        android:layout_marginBottom="50dp"
-        android:orientation="horizontal"
-        app:layout_constraintBottom_toTopOf="@+id/record_audio"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
-
-        <TextView
-            android:id="@+id/fixed_gender"
-            android:layout_width="45dp"
-            android:layout_height="wrap_content"
-            android:text="性    别"
-            android:textSize="14sp"></TextView>
-
-        <EditText
-            android:id="@+id/gender"
-            android:layout_width="3dp"
-            android:layout_height="40dp"
-            android:layout_marginLeft="5dp"
-            android:layout_marginRight="10dp"
-            android:layout_weight="0.5"
-            android:ems="1"
-            android:hint="请输入性别"
-            android:text="男"
-            android:inputType="text"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/fixed_age"
-            android:layout_width="45dp"
-            android:layout_height="wrap_content"
-            android:layout_marginRight="5dp"
-            android:text="年    龄"
-            android:textSize="14sp"></TextView>
-
-        <EditText
-            android:id="@+id/age"
-            android:layout_width="3dp"
-            android:layout_height="match_parent"
-            android:layout_weight="0.5"
-            android:ems="1"
-            android:hint="请输入年龄"
-            android:text="18"
-            android:inputType="text"
-            android:textSize="14sp" />
-    </LinearLayout>
+        app:layout_constraintTop_toBottomOf="@+id/linearLayout" />
 
     <LinearLayout
         android:id="@+id/linearLayout2"
         android:layout_width="325dp"
         android:layout_height="40dp"
+        android:layout_marginTop="5dp"
         android:orientation="horizontal"
-        app:layout_constraintBottom_toTopOf="@+id/linearLayout"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/show_exception">
 
         <TextView
             android:id="@+id/fixed_keywork"
@@ -124,40 +105,94 @@
             android:layout_weight="0.5"
             android:ems="1"
             android:hint="请输入姓名"
-            android:text="黄某"
             android:inputType="text"
+            android:text="某某"
             android:textSize="14sp" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/text_header"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="音频文件列表"
-        android:textSize="24dp"
+    <LinearLayout
+        android:id="@+id/linearLayout"
+        android:layout_width="325dp"
+        android:layout_height="40dp"
+        android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-    <View
-        android:id="@+id/lineView"
-        android:layout_width="wrap_content"
-        android:layout_height="1dp"
-        android:background="#444444"
-        android:layout_marginTop="1dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/text_header" />
+        app:layout_constraintTop_toBottomOf="@+id/linearLayout2">
 
-    <TextView
-        android:id="@+id/show_exception"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text=""
-        android:textColor="#FF2424"
-        app:layout_constraintBottom_toTopOf="@+id/linearLayout2"
+        <TextView
+            android:id="@+id/fixed_gender"
+            android:layout_width="45dp"
+            android:layout_height="wrap_content"
+            android:text="性    别"
+            android:textSize="14sp"></TextView>
+
+        <EditText
+            android:id="@+id/gender"
+            android:layout_width="3dp"
+            android:layout_height="40dp"
+            android:layout_marginLeft="5dp"
+            android:layout_marginRight="10dp"
+            android:layout_weight="0.5"
+            android:ems="1"
+            android:hint="请输入性别"
+            android:inputType="text"
+            android:text="男"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/fixed_age"
+            android:layout_width="45dp"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="5dp"
+            android:text="年    龄"
+            android:textSize="14sp"></TextView>
+
+        <EditText
+            android:id="@+id/age"
+            android:layout_width="3dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.5"
+            android:ems="1"
+            android:hint="请输入年龄"
+            android:inputType="text"
+            android:text="18"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/head"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:background="#E3E3E3"
+        android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.498"
+        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/audio_lv" />
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/imageView4"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/text_header"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.555"
+            app:srcCompat="@android:drawable/ic_menu_sort_by_size" />
+
+        <TextView
+            android:id="@+id/text_header"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="音频文件列表"
+            android:textSize="20sp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.45"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

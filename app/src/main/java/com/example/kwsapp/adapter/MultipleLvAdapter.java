@@ -10,34 +10,40 @@ import android.widget.ListView;
 import android.widget.TextView;
 
 import com.example.kwsapp.R;
+import com.example.kwsapp.bean.FilePathName;
+
+import java.util.ArrayList;
+import java.util.Collections;
 
 public class MultipleLvAdapter extends BaseAdapter {
 
-    private String[] audioPathList;
+    private ArrayList<FilePathName> audioPathArr;
     private Context context;
     private ListView listView;
 
-    public MultipleLvAdapter(Context appContext,String[] listPath,ListView lv) {
-        audioPathList = listPath;
+    public MultipleLvAdapter(Context appContext,ArrayList<FilePathName> listPath,ListView lv) {
+
+        Collections.sort(listPath);
+        audioPathArr = listPath;
         context = appContext;
         listView = lv;
     }
-    public String[] getListPath() {
-        return audioPathList;
+    public ArrayList<FilePathName> getListPath() {
+        return audioPathArr;
     }
 
-    public void setListPath(String[] listPath) {
-        this.audioPathList = listPath;
+    public void setListPath(ArrayList<FilePathName> listPath) {
+        this.audioPathArr = listPath;
     }
 
     @Override
     public int getCount() {
-        return audioPathList.length;
+        return audioPathArr.size();
     }
 
     @Override
     public Object getItem(int position) {
-        return audioPathList[position];
+        return audioPathArr.get(position);
     }
 
     @Override
@@ -63,7 +69,7 @@ public class MultipleLvAdapter extends BaseAdapter {
             viewHolder = (ViewHolder) convertView.getTag();
         }
         // 设置显示文本内容
-        viewHolder.tv_context.setText(audioPathList[position]);
+        viewHolder.tv_context.setText(audioPathArr.get(position).getFileName());
         // 监听选中的位置
         if (listView.isItemChecked(position)){
             viewHolder.iv_ischeck.setImageResource(R.drawable.alert_dark_frame);

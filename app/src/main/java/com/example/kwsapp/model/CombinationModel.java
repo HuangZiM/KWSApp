@@ -6,10 +6,13 @@ import android.util.Log;
 import java.io.File;
 
 public class CombinationModel {
+    /**
+     * 组合 初始化嵌入模型和初始化可训练模型 进行预测
+     */
     private Context context;
     private EmbeddingModel embeddingModel;
     private EnableTrainModel enableTrainModel;
-    private int CLASS_NUM = 3;
+//    private int CLASS_NUM = 3;
 
     public CombinationModel(Context appContext, String baseModelName, String enableTrainModelName, File ckptFile){
         if (!ckptFile.exists()) {
@@ -23,7 +26,6 @@ public class CombinationModel {
         // 装载权重
         enableTrainModel.loadWeights(ckptFile);
     }
-
 
 
     public CombinationModel(Context appContext, String baseModelName, String enableTrainModelName, String ckptFilePath){

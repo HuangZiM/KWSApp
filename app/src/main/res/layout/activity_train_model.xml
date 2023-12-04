@@ -3,84 +3,105 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@drawable/bg">
 
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/head"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:background="#CCE3E3E3"
+        android:orientation="horizontal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/modelTrain_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="模型训练"
+            android:textSize="24sp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <Button
         android:id="@+id/collect_simple"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
+        android:layout_marginTop="10dp"
+        android:backgroundTint="#5A73FF"
         android:text="样本采集"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.252"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toBottomOf="@+id/head" />
 
     <Button
         android:id="@+id/selectfile"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
+        android:layout_marginTop="10dp"
+        android:backgroundTint="#5A73FF"
         android:text="文件选择"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.75"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/collect_simple" />
+        app:layout_constraintTop_toBottomOf="@+id/head" />
 
     <TextView
         android:id="@+id/fixed_file"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="20dp"
-        android:layout_marginTop="5dp"
+        android:layout_marginTop="10dp"
         android:text="选择唤醒词文件:"
         android:textSize="18dp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/selectfile" />
+        app:layout_constraintTop_toBottomOf="@+id/collect_simple" />
 
     <TextView
         android:id="@+id/fixed_file2"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="13dp"
         android:text="(不少于5个)"
         android:textColor="#FF3F3F"
         android:textSize="14dp"
-        app:layout_constraintBottom_toTopOf="@+id/show_filelist"
         app:layout_constraintStart_toEndOf="@+id/fixed_file"
-        app:layout_constraintTop_toBottomOf="@+id/selectfile"
-        app:layout_constraintVertical_bias="0.7" />
+        app:layout_constraintTop_toBottomOf="@+id/collect_simple" />
 
     <TextView
         android:id="@+id/model_select"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
         android:layout_marginStart="20dp"
+        android:layout_marginTop="32dp"
         android:text="模型选择："
         android:textSize="18dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/show_filelist" />
 
-    <View
-        android:id="@+id/lineView"
-        android:layout_width="wrap_content"
-        android:layout_height="1dp"
-        android:background="#444444"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/fixed_file" />
-
     <TextView
         android:id="@+id/show_filelist"
-        android:layout_width="match_parent"
+        android:layout_width="320dp"
         android:layout_height="50dp"
-        android:layout_marginStart="20dp"
+        android:layout_marginTop="5dp"
+        android:background="#B3E3E3E3"
         android:scrollbars="vertical"
         android:singleLine="false"
-        android:text="null"
+        android:text=""
         android:textSize="12dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.505"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/lineView"
+        app:layout_constraintTop_toBottomOf="@+id/fixed_file2"
         tools:layout_editor_absolute="0dp" />
 
     <Spinner
@@ -98,9 +119,10 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
+        android:backgroundTint="#5A73FF"
         android:text="开始训练"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.065"
+        app:layout_constraintHorizontal_bias="0.252"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/select_train_Model" />
 
@@ -125,17 +147,20 @@
         app:layout_constraintBottom_toTopOf="@+id/show_train_result"
         app:layout_constraintStart_toEndOf="@+id/fixed_show3"
         app:layout_constraintTop_toBottomOf="@+id/start_train_model"
-        app:layout_constraintVertical_bias="0.85" />
+        app:layout_constraintVertical_bias="0.65" />
 
     <TextView
         android:id="@+id/show_train_result"
-        android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:layout_marginStart="20dp"
+        android:layout_width="320dp"
+        android:layout_height="80dp"
+        android:layout_marginTop="5dp"
+        android:background="#B3E3E3E3"
         android:scrollbars="vertical"
         android:singleLine="false"
-        android:text="null"
+        android:paddingLeft="5dp"
+        android:text=""
         android:textSize="12dp"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/fixed_show3"
         tools:layout_editor_absolute="0dp" />
@@ -145,59 +170,82 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="20dp"
-        android:layout_marginTop="52dp"
-        android:text="当前唤醒词为: "
+        android:text="  --- 当前唤醒词为: "
+        android:textSize="14dp"
         app:layout_constraintBottom_toTopOf="@+id/model_select"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/fixed_file" />
+        app:layout_constraintTop_toBottomOf="@+id/show_filelist" />
 
     <TextView
         android:id="@+id/show_keyword"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="5dp"
         android:text="null"
         android:textColor="#FF3F3F"
+        android:textSize="13dp"
         app:layout_constraintBottom_toTopOf="@+id/model_select"
         app:layout_constraintStart_toEndOf="@+id/fixed_show2"
-        app:layout_constraintTop_toBottomOf="@+id/show_filelist" />
+        app:layout_constraintTop_toBottomOf="@+id/show_filelist"
+        app:layout_constraintVertical_bias="0.55" />
 
     <TextView
         android:id="@+id/fixed_show_epoch"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="20dp"
+        android:layout_marginStart="24dp"
         android:text="Epochs:"
         app:layout_constraintBottom_toTopOf="@+id/show_train_progress"
         app:layout_constraintStart_toEndOf="@+id/start_train_model"
         app:layout_constraintTop_toBottomOf="@+id/select_train_Model"
-        app:layout_constraintVertical_bias="0.45" />
+        app:layout_constraintVertical_bias="0.5" />
 
     <EditText
         android:id="@+id/edit_epochs"
-        android:layout_width="100dp"
+        android:layout_width="50dp"
         android:layout_height="35dp"
         android:layout_marginStart="5dp"
-        android:layout_marginTop="15dp"
+        android:layout_marginBottom="36dp"
         android:layout_weight="0.5"
         android:ems="1"
         android:hint="请输入训练次数"
         android:inputType="text"
         android:text="500"
         android:textSize="12sp"
+        app:layout_constraintBottom_toTopOf="@+id/show_train_result"
         app:layout_constraintStart_toEndOf="@+id/fixed_show_epoch"
-        app:layout_constraintTop_toBottomOf="@+id/select_train_Model" />
+        app:layout_constraintTop_toBottomOf="@+id/select_train_Model"
+        app:layout_constraintVertical_bias="0.8" />
 
     <com.github.mikephil.charting.charts.LineChart
         android:id="@+id/line_chart"
-        android:layout_width="330dp"
-        android:layout_height="230dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_width="320dp"
+        android:layout_height="200dp"
+        android:layout_marginTop="8dp"
+        android:background="#B3E3E3E3"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.493"
+        app:layout_constraintHorizontal_bias="0.494"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/show_train_result"
-        app:layout_constraintVertical_bias="0.35">
+        app:layout_constraintTop_toBottomOf="@+id/show_train_result">
 
     </com.github.mikephil.charting.charts.LineChart>
+
+    <ImageView
+        android:id="@+id/imageView"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        app:layout_constraintBottom_toTopOf="@+id/fixed_file"
+        app:layout_constraintEnd_toStartOf="@+id/collect_simple"
+        app:layout_constraintTop_toBottomOf="@+id/head"
+        app:srcCompat="@android:drawable/ic_media_ff" />
+
+    <ImageView
+        android:id="@+id/imageView2"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        app:layout_constraintBottom_toTopOf="@+id/fixed_file"
+        app:layout_constraintStart_toEndOf="@+id/selectfile"
+        app:layout_constraintTop_toBottomOf="@+id/head"
+        app:srcCompat="@android:drawable/ic_media_rew" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

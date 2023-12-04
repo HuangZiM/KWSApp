@@ -14,7 +14,9 @@ import android.util.Log;
 
 import androidx.annotation.RequiresApi;
 
+import com.example.kwsapp.utils.CustomCommonUtils;
 import com.example.kwsapp.utils.PcmToWavUtil;
+import com.example.kwsapp.widget.AntiAudioWaveSurfaceView;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
@@ -40,7 +42,7 @@ public class CustomAudioRecord {
     private static boolean isRecording = false;
     private int bufferSize;
     private Thread recordingThread;
-
+    private AntiAudioWaveSurfaceView antiAudioWaveView;
     public boolean isRecording() {
         return isRecording;
     }
@@ -66,6 +68,14 @@ public class CustomAudioRecord {
         audioRecord = new AudioRecord(MediaRecorder.AudioSource.MIC, SAMPLE_RATE_INHZ, IN_CHANNEL_CONFIG, AUDIO_FORMAT, bufferSize);
     }
 
+    @SuppressLint("MissingPermission")
+    public CustomAudioRecord(Context appContext, AntiAudioWaveSurfaceView antiAudioWaveView) {
+        this.context = appContext;
+        this.antiAudioWaveView = antiAudioWaveView;
+        this.bufferSize = AudioRecord.getMinBufferSize(SAMPLE_RATE_INHZ, IN_CHANNEL_CONFIG, AUDIO_FORMAT);
+        this.audioRecord = new AudioRecord(MediaRecorder.AudioSource.MIC, SAMPLE_RATE_INHZ, IN_CHANNEL_CONFIG, AUDIO_FORMAT, bufferSize);
+    }
+
 
     public void startRecord(float durationSeconds, String outWavFile) {
         bufferSize = (int) (durationSeconds * SAMPLE_RATE_INHZ);
@@ -84,6 +94,11 @@ public class CustomAudioRecord {
     }
 
     public void audioRecord(float durationSeconds, String outWavFile) throws IOException {
+        if (antiAudioWaveView==null){
+            CustomCommonUtils.showCustomToast(context,"没定义波形图参数");
+            return;
+        }
+        antiAudioWaveView.stop();
         audioRecord.startRecording();
         Log.e("check","------------"+outWavFile);
 
@@ -97,11 +112,52 @@ public class CustomAudioRecord {
         DataOutputStream dos = new DataOutputStream(bos);
 
         int recordDurationMs = (int) durationSeconds * 1000;
-        bufferSize = (int) (durationSeconds * SAMPLE_RATE_INHZ);
+        bufferSize = AudioRecord.getMinBufferSize(SAMPLE_RATE_INHZ, IN_CHANNEL_CONFIG, AUDIO_FORMAT);
         short[] audioBuffer = new short[bufferSize];
         long startTime = System.currentTimeMillis();
         while (isRecording) {
+            antiAudioWaveView.start();
             int bufferRead = audioRecord.read(audioBuffer, 0, audioBuffer.length);
+            antiAudioWaveView.putAudioData(audioBuffer);
+            for (int i = 0; i < bufferRead; i++) {
+                dos.writeShort(audioBuffer[i]);
+            }
+            long currentTime = System.currentTimeMillis();
+            if (currentTime - startTime >= recordDurationMs) {
+                stopRecording();
+                antiAudioWaveView.stop();
+                break;
+            }
+        }
+        dos.close();
+        bos.close();
+        fos.close();
+        convertWavFile(pcmFile.getAbsolutePath(),outWavFile,false);
+    }
+
+    public void audioRecord(float durationSeconds, String outWavFile, AntiAudioWaveSurfaceView antiAudioWaveView) throws IOException {
+
+        antiAudioWaveView.stop();
+        audioRecord.startRecording();
+        Log.e("check","------------"+outWavFile);
+
+        File pcmFile = new File(context.getExternalFilesDir("audioFile"), "tmp_record.pcm");
+
+        if (pcmFile.exists()) pcmFile.delete();
+        pcmFile.createNewFile();
+
+        FileOutputStream fos = new FileOutputStream(pcmFile);
+        BufferedOutputStream bos = new BufferedOutputStream(fos);
+        DataOutputStream dos = new DataOutputStream(bos);
+
+        int recordDurationMs = (int) durationSeconds * 1000;
+        bufferSize = AudioRecord.getMinBufferSize(SAMPLE_RATE_INHZ, IN_CHANNEL_CONFIG, AUDIO_FORMAT);
+        short[] audioBuffer = new short[bufferSize];
+        long startTime = System.currentTimeMillis();
+        while (isRecording) {
+            antiAudioWaveView.start();
+            int bufferRead = audioRecord.read(audioBuffer, 0, audioBuffer.length);
+            antiAudioWaveView.putAudioData(audioBuffer);
             for (int i = 0; i < bufferRead; i++) {
                 dos.writeShort(audioBuffer[i]);
             }
@@ -116,8 +172,6 @@ public class CustomAudioRecord {
         fos.close();
         convertWavFile(pcmFile.getAbsolutePath(),outWavFile,false);
     }
-
-
     public void stopRecording() {
         isRecording=false;
         if (audioRecord!=null) {
@@ -166,8 +220,6 @@ public class CustomAudioRecord {
                     mp.release();
                 }
             });
-            Thread.sleep(1250);
-
             mediaPlayer.prepare();
             mediaPlayer.start();
         }

@@ -28,7 +28,11 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".TrainModelActivity"
+            android:name=".ModelTestActivity"
+            android:exported="true">
+        </activity>
+        <activity
+            android:name=".ModelTrainActivity"
             android:exported="true">
         </activity>
         <activity

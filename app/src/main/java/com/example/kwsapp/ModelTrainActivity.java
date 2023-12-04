@@ -50,14 +50,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
-public class TrainModelActivity extends AppCompatActivity {
+public class ModelTrainActivity extends AppCompatActivity {
 
     private static ArrayAdapter arrayAdapter;
     private static Button btnSelectFile;
     private static Button btnCollectSimple;
     private static Button btnStartTrain;
     private static TextView keywordView;
-    private static TextView showFlieSelectView;
+    private static TextView showFileSelectView;
     private static TextView showTrainResultView;
     private static TextView showResultView;
     private static LineChart lineChart;
@@ -85,7 +85,7 @@ public class TrainModelActivity extends AppCompatActivity {
     private static String BGN_WAV_FILE = "bgn_wav.bin";
     private static String OTHER_KW_FEATURE_FILE = "otherKeyword_feature.bin";
     private static String TRAIN_DIR_NAME = "trainDatasets";
-
+    private ArrayList<String> kw;
     private static List<Entry> lossEntries;
     private static List<Entry> accEntries;
     private static Map<String, float[]> history;
@@ -105,20 +105,20 @@ public class TrainModelActivity extends AppCompatActivity {
         btnCollectSimple = findViewById(R.id.collect_simple);
         btnSelectFile = findViewById(R.id.selectfile);
         btnStartTrain = findViewById(R.id.start_train_model);
-        showFlieSelectView = findViewById(R.id.show_filelist);
+        showFileSelectView = findViewById(R.id.show_filelist);
         keywordView = findViewById(R.id.show_keyword);
         lineChart = findViewById(R.id.line_chart);
 
         btnCollectSimple.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(TrainModelActivity.this, AudioCollectActivity.class);
+                Intent intent = new Intent(ModelTrainActivity.this, AudioCollectActivity.class);
                 // 启动目标活动
                 startActivity(intent);
             }
         });
 
-        showFlieSelectView.setMovementMethod(ScrollingMovementMethod.getInstance());
+        showFileSelectView.setMovementMethod(ScrollingMovementMethod.getInstance());
         showTrainResultView = findViewById(R.id.show_train_result);
         showTrainResultView.setMovementMethod(ScrollingMovementMethod.getInstance()); // 可滚动
         showTrainResultView.addTextChangedListener(new TextWatcher() {
@@ -135,7 +135,7 @@ public class TrainModelActivity extends AppCompatActivity {
             @Override
             public void afterTextChanged(Editable s) {
                 // 自动滚动到底部
-                int offset = showTrainResultView.getLineCount() * showTrainResultView.getLineHeight() - showTrainResultView.getHeight()-10;
+                int offset = showTrainResultView.getLineCount() * showTrainResultView.getLineHeight() - showTrainResultView.getHeight();
                 if (offset>0) {
                     showTrainResultView.scrollTo(0,offset);
                 }
@@ -147,7 +147,7 @@ public class TrainModelActivity extends AppCompatActivity {
         btnSelectFile.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(TrainModelActivity.this, MultiChoiceListActivity.class);
+                Intent intent = new Intent(ModelTrainActivity.this, MultiChoiceListActivity.class);
                 // 启动目标活动，传递请求值，可尝试用registerForActivityResult方法
                 startActivityForResult(intent,0);
             }
@@ -244,6 +244,7 @@ public class TrainModelActivity extends AppCompatActivity {
      * 用此方法
      */
     public static void start_trainModel_file(){
+        // 实例化模型
         enableTrainModel = new EnableTrainModel(context, MODEL_FILE);
         String[] indexToLabel = getIndexToLabel(customKeyword);
         Log.e("check", String.valueOf(indexToLabel.length));
@@ -300,7 +301,7 @@ public class TrainModelActivity extends AppCompatActivity {
                             @Override
                             public void run() {
                                 btnStartTrain.setText("训练模型");
-                                btnStartTrain.setBackgroundColor(Color.rgb(103,80,164));
+                                btnStartTrain.setBackgroundColor(Color.rgb(90,115,255));
                                 showResultView.setText("模型训练完成，已保存!");
                                 CustomCommonUtils.showCustomToast(context,"模型训练完成，已保存!");
                             }
@@ -367,10 +368,11 @@ public class TrainModelActivity extends AppCompatActivity {
     }
 
     /**
-     * 训练模型 当训练数据是二进制文件获取的时候
-     * 用此方法
+     * 开始模型训练
+     * 当训练数据是从二进制文件获取的时候 用此方法
      * @param epochs 训练轮数
      * @param batchSize 分批大小
+     * @return 返回训练过程中的loss和acc
      */
     public Map<String, float[]> start_trainModel_bin(int epochs, int batchSize){
         enableTrainModel = new EnableTrainModel(context, ENABLE_MODEL_FILE);
@@ -406,6 +408,7 @@ public class TrainModelActivity extends AppCompatActivity {
         String labelOutputFile = new File(context.getExternalFilesDir("modelLabels"),
                 KEYWORD +"_"+ ENABLE_MODEL_FILE.split("[.]")[0]+ ".bin").getAbsolutePath();
         CustomCommonUtils.writeStringArrayToFile(indexToLabel,labelOutputFile);
+
         // 训练完成
         isTraining = false;
 
@@ -436,7 +439,7 @@ public class TrainModelActivity extends AppCompatActivity {
      * 检验选择的文件
      * @param selectFileList 选择后的文件列表
      */
-    private static boolean filterSelectFile(List<String> selectFileList){
+    private boolean filterSelectFile(List<String> selectFileList){
         if (selectFileList==null){
             CustomCommonUtils.showCustomToast(context,"请选择唤醒文件!");
             return false;
@@ -445,15 +448,9 @@ public class TrainModelActivity extends AppCompatActivity {
             CustomCommonUtils.showCustomToast(context,"当前已选文件数量不足5个,请重新选择!");
             return false;
         }
-        String prefix = selectFileList.get(0).split("[_]")[0];
-        Log.e("check","prefix: "+prefix);
-        for (String s : selectFileList) {
-            String sub = s.split("[_]")[0];
-            Log.e("check","sub: "+sub);
-            if (!sub.equals(prefix)){
-                CustomCommonUtils.showCustomToast(context,"当前已选文件唤醒词不一致,请重新选择!");
-                return false;
-            }
+        if (kw.size()!=1) {
+            CustomCommonUtils.showCustomToast(context,"当前已选文件唤醒词不一致,请重新选择!");
+            return false;
         }
         return true;
     }
@@ -467,6 +464,7 @@ public class TrainModelActivity extends AppCompatActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        kw = new ArrayList<>();
         if(requestCode==0 && resultCode==Activity.RESULT_OK){
             Bundle bundle = data.getExtras();
             selectFileList = bundle.getStringArrayList("data");
@@ -474,10 +472,18 @@ public class TrainModelActivity extends AppCompatActivity {
                 StringBuffer stringBuffer = new StringBuffer();
                 for (String sf : selectFileList) {
                     stringBuffer.append(sf+"\n");
+                    if (!kw.contains(sf.split("[_]")[0])) {
+                        kw.add(sf.split("[_]")[0]);
+                    }
+                }
+
+                StringBuffer keywords = new StringBuffer();
+                for (String s : kw) {
+                    keywords.append(s+";");
                 }
                 KEYWORD = selectFileList.get(0).split("[_]")[0];
-                showFlieSelectView.setText(stringBuffer);
-                keywordView.setText(KEYWORD);
+                showFileSelectView.setText(stringBuffer);
+                keywordView.setText(keywords);
             }
         }
     }
@@ -485,6 +491,7 @@ public class TrainModelActivity extends AppCompatActivity {
     /**
      * 获取 分类标签
      * @param customKeyword 输入自定义的关键词
+     * @return 列表数据
      */
     private static String[] getIndexToLabel(String customKeyword){
         String[] indexToLabel = new String[3];

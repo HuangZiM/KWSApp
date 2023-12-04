@@ -17,6 +17,7 @@
             android:layout_width="30dp"
             android:layout_height="30dp"
             android:layout_gravity="center_vertical"
+            android:layout_marginTop ="1dp"
             android:layout_marginLeft ="10dp"
             android:padding="2dp"
             app:srcCompat="@drawable/alert_light_frame" />
@@ -26,6 +27,10 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:layout_marginTop ="2dp"
+            android:layout_marginRight ="15dp"
+            android:background="@drawable/textview_border"
+            android:backgroundTint="#E3E3E3"
             android:maxLines="1"
             android:padding="4dp"
             android:ellipsize="end"

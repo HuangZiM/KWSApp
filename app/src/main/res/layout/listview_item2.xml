@@ -10,9 +10,12 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
+        android:background="@drawable/textview_border"
+        android:backgroundTint="#E3E3E3"
         android:maxLines="1"
         android:ellipsize="end"
         android:padding="8dp"
+        android:layout_margin="2dp"
         android:textSize="14sp" />
 
     <TextView
@@ -21,10 +24,9 @@
         android:layout_height="match_parent"
         android:layout_margin="3px"
         android:background="@drawable/textview_border"
-        android:backgroundTint="#4A4A4A"
-        android:padding="6dp"
-        android:text="播放"
-        android:textColor="#FFFFFF" />
+        android:backgroundTint="#E3E3E3"
+        android:padding="8dp"
+        android:text="播放" />
 
     <TextView
         android:id="@+id/btn_delete"
@@ -32,9 +34,9 @@
         android:layout_height="match_parent"
         android:layout_margin="3px"
         android:background="@drawable/textview_border"
-        android:backgroundTint="#FF0000"
-        android:padding="6dp"
+        android:backgroundTint="#E3E3E3"
+        android:padding="8dp"
         android:text="删除"
-        android:textColor="#FFFFFF" />
+        android:textColor="#FF0000" />
 
 </LinearLayout>

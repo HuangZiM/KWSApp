@@ -3,6 +3,7 @@ package com.example.kwsapp.adapter;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,27 +14,30 @@ import android.widget.ListView;
 import android.widget.TextView;
 
 import com.example.kwsapp.R;
+import com.example.kwsapp.bean.FilePathName;
 import com.example.kwsapp.utils.CustomCommonUtils;
 import com.example.kwsapp.utils.audioUtils.CustomAudioRecord;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 
 public class AudioLvAdapter extends BaseAdapter {
 
-    private ArrayList<String> audioPathList;
+    private ArrayList<FilePathName> audioPathList;
     private Context context;
 
-    public AudioLvAdapter(Context context,ArrayList<String> listPath) {
+    public AudioLvAdapter(Context context,ArrayList<FilePathName> listPath) {
+        Collections.sort(listPath);
         this.audioPathList = listPath;
         this.context = context;
     }
-    public ArrayList<String> getListPath() {
+    public ArrayList<FilePathName> getListPath() {
         return audioPathList;
     }
 
-    public void setListPath(ArrayList<String> listPath) {
+    public void setListPath(ArrayList<FilePathName> listPath) {
         this.audioPathList = listPath;
     }
 
@@ -72,7 +76,7 @@ public class AudioLvAdapter extends BaseAdapter {
         }else {
             viewHolder = (ViewHolder) convertView.getTag();
         }
-        viewHolder.tvContext.setText(audioPathList.get(position));
+        viewHolder.tvContext.setText(audioPathList.get(position).getFileName());
         // 删除文件功能
         viewHolder.btnDelete.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -83,7 +87,8 @@ public class AudioLvAdapter extends BaseAdapter {
                         .setPositiveButton("确定", new DialogInterface.OnClickListener() {
                             @Override
                             public void onClick(DialogInterface dialog, int which) {
-                                String fileName = audioPathList.get(position);
+                                String fileName = audioPathList.get(position).getFileName();
+
                                 audioPathList.remove(position);
                                 File wavDir = new File(context.getExternalFilesDir("audioFile"),"wavFile");
                                 File wavFile = new File(wavDir, fileName);
@@ -99,8 +104,11 @@ public class AudioLvAdapter extends BaseAdapter {
         viewHolder.btnPlay.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String fileName = audioPathList.get(position);
+                String fileName = audioPathList.get(position).getFileName();
+
+                Log.e("check","fileName +: "+fileName);
                 File wavDir = new File(context.getExternalFilesDir("audioFile"),"wavFile");
+
                 if (new File(wavDir, fileName).exists()) {
                     String wavFilePath = new File(wavDir, fileName).getAbsolutePath();
                     try {

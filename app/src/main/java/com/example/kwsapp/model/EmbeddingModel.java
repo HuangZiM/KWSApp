@@ -5,6 +5,7 @@ import android.content.res.AssetFileDescriptor;
 
 
 import org.tensorflow.lite.Interpreter;
+import org.tensorflow.lite.Tensor;
 
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -55,8 +56,10 @@ public class EmbeddingModel {
      */
     private static Interpreter initModel(Context context, String model){
         Interpreter tflite = null;
+
+        Interpreter.Options options = new Interpreter.Options().setNumThreads(2);
         try {
-            tflite = new Interpreter(loadModelFile(context,model));
+            tflite = new Interpreter(loadModelFile(context,model),options);
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -76,6 +79,15 @@ public class EmbeddingModel {
         if (tflite!=null){
             tflite.close();
         }
+    }
+
+    public Tensor getInputTensor(){
+        Tensor inputTensor = tflite.getInputTensor(0);
+        return inputTensor;
+    }
+    public Tensor getOutputTensor(){
+        Tensor outputTensor = tflite.getOutputTensor(0);
+        return outputTensor;
     }
 }
 
